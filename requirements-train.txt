@@ -1,0 +1,7 @@
+# Training suite (train_cr). Tested with jax==0.6.2 on CPU and Cloud TPU v5e-4.
+# On a TPU VM install the TPU build instead:  pip install "jax[tpu]==0.6.2"
+numpy>=1.24
+jax==0.6.2
+jaxlib==0.6.2
+# optional: CPU affinity pinning in scripts/cpu_launch.py --cores
+# psutil

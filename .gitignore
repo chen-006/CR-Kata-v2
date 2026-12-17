@@ -1,0 +1,28 @@
+# Build outputs
+*.dll
+*.so
+*.o
+*.a
+*.exe
+*.obj
+sim/build/*
+!sim/build/tables_17.456.261210.bin
+
+# Weights and large binaries (download from the GitHub Release)
+*.npz
+*.npy
+*.zip
+*.tar.gz
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Runs and logs
+runs/
+checkpoints/
+*.log
+.DS_Store

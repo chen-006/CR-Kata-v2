@@ -1,0 +1,136 @@
+# Architecture and training
+
+This note summarises how the released **Apex-18M** actor (`u=8100`, BT 1975.45) was built and
+trained. Wire formats are specified in [OBSERVER_ABI_4.md](OBSERVER_ABI_4.md) (Schema 4.2, the
+normative contract); [V4_INTERFACE_CONTRACT_V41.md](V4_INTERFACE_CONTRACT_V41.md) is kept for
+history and for its channel list in section 4.2.
+
+## 1. Simulator (`sim/`)
+
+* **Engine.** A deterministic C++17 port of [crforge](https://github.com/voonhous/crforge)
+  (commit `c82e2d0f`) for game data version `17.456.261210`. Ported functions name the crforge file
+  they were read from. Builds with `-std=c++17 -O3 -march=x86-64-v3 -Wall -Wextra -Werror
+  -ffp-contract=off`, so results are bit-identical across MinGW-w64 and Linux g++.
+* **Game tables.** `sim/build/tables_17.456.261210.bin` (CRTB v1, 1.42 MiB,
+  SHA-256 `9bfbf96d…608d`). The engine, the Python schema (`train_v2/schema_v2.py`) and the actor
+  manifest all pin this digest.
+* **C ABI.** `sim/include/crsim/sim_capi_v2.h`: 46 exported `crsim_v2_*` functions (39 legacy +
+  7 Schema 4.2), a multi-threaded VecEnv with double-buffered `step_async` / `wait_step`, paired
+  deck initialisation with side swap, active-only battle cloning and single-seat public extraction.
+* **Schema 4.2 observation.** One seat sees a `uint32[3712]` packet: global/economy words, 48
+  entity slots, 24 decision tokens, 16 recent public events, auxiliary coordinates, legal masks
+  for 4 hand slots × 576 tiles and the hand/queue the player is allowed to know.
+* **EffectOracle (16 channels).** For every hand card and every one of the 576 tiles the engine
+  packs 16 signed bytes (`uint32[4, 576, 4]`, value = byte / 32) describing the predicted effect
+  of playing that card there: damage and kills on visible units and towers, spell value, tower
+  threat, placement safety and so on. It is computed **only from public state** — visible units,
+  public card levels and the acting player's own hand.
+* **PhysGhost (H = 60 ticks).** Each oracle query clones the visible part of the battle into a
+  ghost world, idles the opponent (`ghost_idle_mode=1`) and runs 60 ticks (3 s) of real physics.
+  The opponent's hand, queue, elixir, RNG and pending commands never enter the ghost.
+* **Zero-bit leakage check.** `runtime/crsim_v4_min.py --verify` clones the battle per seat,
+  perturbs everything private to the opponent, and asserts that both the packet and the
+  EffectOracle are bit-identical before and after.
+
+## 2. Actor: Apex-18M (`train_cr/model.py`)
+
+19,590,225 deployed parameters (`apex_18m_7way`, 98 tensors, BF16 activations on TPU).
+
+* **Entity stream.** 48 entity slots + 24 decision tokens + 16 recent events, embedded with the
+  frozen static card/entity tables (`static_tab_v4`, `card_desc_v4`), 3 transformer layers
+  (`d=512`, 4 heads, FF 1024).
+* **Grid stream.** A 32 × 18 board at 256 channels with ConvNeXt-style blocks and a
+  fine depth-wise **Z2-symmetric** kernel: mirroring the board left↔right mirrors the policy
+  exactly (0-ULP test in `train_cr/tests`), including the `18 − x` mapping of even-footprint
+  buildings.
+* **Entity ↔ grid coupling.** Entity features are splatted onto the board through Z2-paired
+  lanes (current position and the position 20 ticks ahead), so attention and convolution
+  share one spatial picture.
+* **Planner.** 2 layers (`d=512`, 4 heads, FF 1280) over the fused tokens, plus 20 public economy
+  features and a 4-value per-card tile-quality summary taken from the EffectOracle.
+* **7-way joint head.** One categorical over `[WAIT, card0..3, ability0..1]` and a conditional
+  576-way tile head for the chosen card. The tile head reads the 16 EffectOracle channels of that
+  card directly.
+* **Evaluation temperature.** `STANDARD = (1.0, 0.5, 0.5)` keeps the raw `P(WAIT)` and only
+  sharpens the conditional card and tile distributions. Dividing all seven logits by 0.5 would
+  change the wait rate.
+
+## 3. Critic: Crit-Z2-DualLane-Fast (`train_cr/critic.py`)
+
+6,956,800 parameters, used only in training (the exported actor contains 0 critic and 0
+auxiliary parameters). It sees **both** seats' public packets (80 tokens, `d=256`, 2 layers) and is
+antisymmetric by construction: swapping the seats negates the value, matching the zero-sum
+game. Distributional value heads predict the terminal outcome.
+
+## 4. Learning algorithm (`train_cr/ppo.py`, `gae.py`, `learner.py`)
+
+* **Reward.** 100 % terminal zero-sum: +1 win, −1 loss, 0 draw. No shaping
+  (`GAMMA=0.9998`, `LAMBDA=0.99`, PBRS = 0).
+* **Joint PPO with one denominator.**
+  `ratio = exp((logp_act − old_act) + is_card · (logp_tile − old_tile))`, so the card and its tile are one
+  action. Tile entropy and z-loss terms are scaled by the chain-rule weight `π(card|s)` so that
+  they do not overpower the policy gradient on a head that is only active ~4 % of the time.
+* **Mana prior.** One convex forward-KL reference prior over the 7-way head, a function of free
+  elixir (bounded gradient `π − q ∈ [−1, 1]`), annealed out over training. It removes the classic
+  "spam every card" and "sit at 10 elixir" failure modes without reward shaping.
+* **PPG phase.** Periodic auxiliary phase that distils value and world-model targets (opponent
+  elixir, opponent hand, HP deltas, spatial occupancy) into the actor trunk under a KL anchor.
+* **Critic.** One epoch per update plus a 5 % `TerminalReplay` of recent terminal frames.
+* **Rollback guards.** Any non-finite value or KL spike rejects the update and keeps the weights
+  bit-exact (tested in `test_07_rollback_kl_and_nan`).
+* **Determinism.** Checkpoints are atomic and content-addressed; two resumes from the same
+  checkpoint produce bit-identical weights (`test_06`).
+
+## 5. Self-play league (`train_cr/league.py`, `decks_v2.py`)
+
+Every environment is a **paired game with side swap**: the same seed is played twice with the
+decks exchanged, which cancels most deck and side luck.
+
+* **Stage 1 (`u = 0 … 3027`).** `core80` deck pool (8 archetypes × 10 decks covering 108 cards).
+  50 % pure self-play, 50 % PFSP against a 32-slot history pool.
+* **Stage 2 (`u ≥ 3028`).** Tiered **40 + 8** pool: 40 history snapshots (PFSP weight
+  `(1 − wr)^2.5`, decayed statistics) plus up to 8 milestone anchors kept every 600 updates, and a
+  separate non-evictable exploiter tier with a 25 % sampling floor.
+  `mixed900` decks: 30 % `core80`, 60 % the 900-deck `full900` corpus, 10 % role-preserving
+  one-card mutations. 35 % of frozen opponents play with sharpened temperatures, and half of the
+  games are steered towards the learner's weakest archetype match-ups.
+
+## 6. Breaking the plateau
+
+Wave-3 BT (128 games, 8 fixed opponents, 16 games each):
+
+| update | frames | BT | note |
+|---:|---:|---:|---|
+| 300 | 29 M | 1033 | first export, pure self-play from scratch |
+| 900 | 88 M | 1421 | |
+| 3300 | 324 M | 1590 | first Stage 2 checkpoint |
+| 6900 | ~680 M | 1706 | plateau around ~1730 for 900 updates |
+| **8100** | ~795 M | **1975** | after the first LR step-down |
+| 8700 | ~855 M | 1944 | second step-down, within one SE of u=8100 |
+
+The plateau at ~1730 BT was diagnosed with per-term gradient decomposition probes: the
+regularisers were clean, the cause was **AdamW noise**. The learning rate was still at its 1.5e-4
+plateau (the cosine anneal only starts after 20 % of the 6 B-frame budget), and with
+`macro_ticks = 16` every update was split into 8 optimizer steps of ~9 finished games each. Once
+the policy stopped making gross mistakes, the remaining signal was smaller than the per-step
+noise that Adam normalises to full step size.
+
+The fix was a KataGo/AlphaZero-style **step schedule**, without shortening the anneal:
+
+1. `--lr-scale 0.5 --macro-ticks 32` (lr 7.5e-5, 4 optimizer steps per update, ~2× games per
+   step): **1730 → 1975 BT** within ~1,100 updates.
+2. `--lr-scale 0.25 --macro-ticks 64 --sharp-frac 0.65` (lr 3.75e-5): reached 1944 BT at u=8700,
+   within one standard error of u=8100.
+
+The whole run used a single spot **Cloud TPU v5e-4** (about 13,000 learner seat-decisions per second
+end-to-end, 7.4 GiB HBM) for roughly 20 hours from scratch. Simulator throughput is
+the bottleneck the double-bank asynchronous pipeline in `train_cr/collect.py` is built around.
+
+## 7. Fairness
+
+* The actor receives only the Schema 4.2 public packet and the public EffectOracle of its own
+  seat. The opponent's hand, queue, elixir, RNG and commands are not visible.
+* The 0-bit leakage check runs on real battles, not synthetic inputs.
+* Wave-3 evaluation: 128 games, 0 faults, 0 timeouts, 0 illegal actions; every action is validated
+  by the engine and refused actions are counted.
+* No search, no opponent model at inference: one forward pass per decision (every 5 ticks).

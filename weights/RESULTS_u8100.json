@@ -1,0 +1,221 @@
+{
+  "timestamp_utc": "2026-12-17T11:31:17.110360+00:00",
+  "candidate_id": "kata_v2_u008100_c4400b7aa9f4",
+  "step": 8100,
+  "checkpoint_path": "weights/actor_u008100.npz",
+  "protocol": "cr_kata_v2_public_42_wave3_m2_tg10",
+  "mode_tag": "pure_net",
+  "line": "kata_v2",
+  "lineage": "kata_v2",
+  "actor_sha256": "c4400b7aa9f4d4483fd4549b38972a7935510db88eeebbcb38280b4dcc344a5f",
+  "npz_sha256": "f6cdb92923ff4c8d8013bd33b068d7bab02b3f059f8dff25cedc08b87f3b539e",
+  "input_sha256": "8d1327385c49e0db8197fe1611085bd7147ebdcd25526ef59d0a05462aa6a3bc",
+  "games_sha256": {
+    "buttercup": "dfbe1f6d96a3dedaf55c79ae3dcad80fff09ce1e6f1a614dca7472af1481aa8a",
+    "first_light_cr": "fb9b66dfbaad0152a2e8c2ea909c7c0fbd53e00a91ce72cc4f1643b4514dc6d9",
+    "royale_fish_b_v275": "21eaf0b6bbf3abe50a2804cb04a11d30f96adfc0a468e91ce9c3ad64c1309ba3",
+    "cr_bench_moonlight": "916372deaf9d848e76961fc438a31b6e43080b424a82b185ccffbe68e46aad04",
+    "cr_bench_master_m169": "d26ae6b58813c7ce7c82ea62b586c70852b607395c8bea96bff98906b6c1f237",
+    "cr_rl_public_ppo_724m": "259494214079345a2e0ecfaa5c7f49a87fe87ab0a764e91fe7bc488673f4a34f",
+    "kata_r3_102m_u2300": "3b915a5c3a84f6cd603f45d92ccf2117cba16ef66709021632492f579f74f3b3",
+    "golemsmash_latest": "88dbbde95b845d616920d6304bbac4a3da0864fae07f5972e2f45a288862bf5e"
+  },
+  "calibration_sha256": "065a280cb21c2d1a24ea2eebf30c07782344209945e8e808d13e3649484900ea",
+  "anchor_id": "first_light_cr",
+  "eval_config": {
+    "ghost_horizon": 60,
+    "ghost_idle_mode": 1,
+    "temperature": [
+      1.0,
+      0.5,
+      0.5
+    ],
+    "decision_ticks": 5,
+    "workers": 16,
+    "backend": "torch_cuda_bf16_graph"
+  },
+  "bt": {
+    "rating": 1975.452510801891,
+    "se": 51.05216474337822,
+    "ci95_lo": 1871.4961277153996,
+    "ci95_hi": 2073.601182217471,
+    "score": 108.0,
+    "games": 128
+  },
+  "behavior": {
+    "total_games": 128,
+    "valid_games": 128,
+    "faults": 0,
+    "timeouts": 0,
+    "plays_per_min": 9.703780457763768,
+    "first_play_tick": 186.2109375,
+    "zero_play_games": 0,
+    "mean_wall_ms": 35274.613803128654,
+    "max_step_ms": 1006.7568000231404,
+    "decisions": 108701,
+    "card_plays": 4548,
+    "abilities": 0,
+    "waits": 104153,
+    "play_rate": 0.041839541494558465,
+    "wait_rate": 0.9581604585054415,
+    "illegal": 0
+  },
+  "h2h": {
+    "buttercup": {
+      "clusters": 8,
+      "games": 16,
+      "points": 14.0,
+      "wins": 14,
+      "draws": 0,
+      "losses": 2,
+      "win_rate": 0.875,
+      "ci95_lo": 0.6875,
+      "ci95_hi": 1.0,
+      "activity": {
+        "decisions": 12054,
+        "card_plays": 459,
+        "abilities": 0,
+        "waits": 11595,
+        "play_rate": 0.03807864609258337,
+        "wait_rate": 0.9619213539074166
+      }
+    },
+    "first_light_cr": {
+      "clusters": 8,
+      "games": 16,
+      "points": 16.0,
+      "wins": 16,
+      "draws": 0,
+      "losses": 0,
+      "win_rate": 1.0,
+      "ci95_lo": 1.0,
+      "ci95_hi": 1.0,
+      "activity": {
+        "decisions": 13910,
+        "card_plays": 568,
+        "abilities": 0,
+        "waits": 13342,
+        "play_rate": 0.04083393242271747,
+        "wait_rate": 0.9591660675772825
+      }
+    },
+    "royale_fish_b_v275": {
+      "clusters": 8,
+      "games": 16,
+      "points": 15.0,
+      "wins": 15,
+      "draws": 0,
+      "losses": 1,
+      "win_rate": 0.9375,
+      "ci95_lo": 0.8125,
+      "ci95_hi": 1.0,
+      "activity": {
+        "decisions": 13306,
+        "card_plays": 562,
+        "abilities": 0,
+        "waits": 12744,
+        "play_rate": 0.04223658499924846,
+        "wait_rate": 0.9577634150007516
+      }
+    },
+    "cr_bench_moonlight": {
+      "clusters": 8,
+      "games": 16,
+      "points": 16.0,
+      "wins": 16,
+      "draws": 0,
+      "losses": 0,
+      "win_rate": 1.0,
+      "ci95_lo": 1.0,
+      "ci95_hi": 1.0,
+      "activity": {
+        "decisions": 13167,
+        "card_plays": 545,
+        "abilities": 0,
+        "waits": 12622,
+        "play_rate": 0.04139135718083087,
+        "wait_rate": 0.9586086428191691
+      }
+    },
+    "cr_bench_master_m169": {
+      "clusters": 8,
+      "games": 16,
+      "points": 16.0,
+      "wins": 16,
+      "draws": 0,
+      "losses": 0,
+      "win_rate": 1.0,
+      "ci95_lo": 1.0,
+      "ci95_hi": 1.0,
+      "activity": {
+        "decisions": 11460,
+        "card_plays": 433,
+        "abilities": 0,
+        "waits": 11027,
+        "play_rate": 0.03778359511343805,
+        "wait_rate": 0.9622164048865619
+      }
+    },
+    "cr_rl_public_ppo_724m": {
+      "clusters": 8,
+      "games": 16,
+      "points": 11.0,
+      "wins": 11,
+      "draws": 0,
+      "losses": 5,
+      "win_rate": 0.6875,
+      "ci95_lo": 0.4375,
+      "ci95_hi": 0.9375,
+      "activity": {
+        "decisions": 13918,
+        "card_plays": 588,
+        "abilities": 0,
+        "waits": 13330,
+        "play_rate": 0.042247449346170425,
+        "wait_rate": 0.9577525506538296
+      }
+    },
+    "kata_r3_102m_u2300": {
+      "clusters": 8,
+      "games": 16,
+      "points": 10.0,
+      "wins": 10,
+      "draws": 0,
+      "losses": 6,
+      "win_rate": 0.625,
+      "ci95_lo": 0.4375,
+      "ci95_hi": 0.8125,
+      "activity": {
+        "decisions": 17175,
+        "card_plays": 801,
+        "abilities": 0,
+        "waits": 16374,
+        "play_rate": 0.04663755458515284,
+        "wait_rate": 0.9533624454148472
+      }
+    },
+    "golemsmash_latest": {
+      "clusters": 8,
+      "games": 16,
+      "points": 10.0,
+      "wins": 10,
+      "draws": 0,
+      "losses": 6,
+      "win_rate": 0.625,
+      "ci95_lo": 0.375,
+      "ci95_hi": 0.875,
+      "activity": {
+        "decisions": 13711,
+        "card_plays": 592,
+        "abilities": 0,
+        "waits": 13119,
+        "play_rate": 0.043177011158923494,
+        "wait_rate": 0.9568229888410765
+      }
+    }
+  },
+  "new_decisions": 108701,
+  "batches": 9227,
+  "forced_waits": 14578,
+  "wall_sec": 650.642
+}
