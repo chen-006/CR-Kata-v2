@@ -15,7 +15,7 @@ The MIT License of this repository does not cover them.
 | Master m169 (`cr_bench_master_m169`) | [Sterling-Wong/CR-online-benchmark](https://github.com/Sterling-Wong/CR-online-benchmark) @ `f37b847` | Apache-2.0 | `cr_benchmark_bots/bin/master_m169.exe`, `upstream_s1/LICENSE` |
 | PPO 724M (`cr_rl_public_ppo_724m`) | [Superbaaaaber/cr-rl-public](https://github.com/Superbaaaaber/cr-rl-public) | MIT, © 2026 zhangjianingmartin | `cr_rl_public/` (`LICENSE`) |
 | GolemSmash latest (`golemsmash_latest`) | [willyy5/GolemSmash](https://huggingface.co/willyy5/GolemSmash) @ `d7f3ee9` | MIT | `golemsmash_v2/` (`LICENSE`) |
-| Kata R3 102M u2300 (`kata_r3_102m_u2300`) | earlier model by the authors of this repository | MIT (this repository) | `docs/next_flagship/local_inbox_r3/` |
+| Kata R3 102M u2300 (`kata_r3_102m_u2300`) | earlier model by the authors of this repository | The frozen manifest lists `internal`. No separate license for these weights is specified. | `docs/next_flagship/local_inbox_r3/` |
 
 Other bundled pieces:
 
