@@ -1,0 +1,31 @@
+{
+  "actor_m_sha256": "e9e614a10d2119c5713871981eed1aa30ac436df07d800e36c8216e6e59c05f6",
+  "actor_v_sha256": "31ed04c7f4f5cb61cb9623d7bd2ffa7b9cb5b023ebe6b2c0bd09e3fd8c53e8b6",
+  "adamw": {
+    "b1": 0.9,
+    "b2": 0.99,
+    "clip_global_norm": 2.0,
+    "eps": 1e-07,
+    "weight_decay": 0.0001
+  },
+  "bundle_sha256": "4dc7dbeb8ab388eca1ae3a0e8f5964adcd96c009dfaaaf494a57b82d7169c5dc",
+  "critic_layers": 2,
+  "critic_m_sha256": "d850ae97d1b4cc646f247e52e8cb66213d2da1b6da056d0fc51f61846adbd83b",
+  "critic_v_sha256": "51dcded8b94e7fc228bc28944e0fa217cf3c7a19a053e76f55e26b6abdd2108f",
+  "format": "cr_clean_train_opt_v1",
+  "npz_sha256": "a91af164e843150fdbfd28f709cdf18ab876e30650458cf4e190275ab014e81d",
+  "optimizer_steps": [
+    61176,
+    122408,
+    7648
+  ],
+  "optimizer_steps_order": [
+    "actor",
+    "critic",
+    "ppg"
+  ],
+  "ppg_m_sha256": "c2fca08db258661465264f3451fda9129f800f10b13e66624d477d4b15c4a2ac",
+  "ppg_v_sha256": "050dd07b0d9f9ace2209b3defa5a8f771d64d67294626401cd923eadfcae7710",
+  "profile": "apex_18m_7way",
+  "update": 8100
+}

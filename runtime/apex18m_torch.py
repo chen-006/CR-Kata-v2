@@ -3,6 +3,10 @@
 Zero repository dependencies: only requires Python 3.10+, numpy, and torch (CPU or CUDA).
 Implements exact Z2-equivariant Entity-Grid-Planner + 7-way joint action / conditional 32x18 tile
 actor, WAIT-preserving evaluation temperature scaling, and SHA-256 integrity checks.
+
+Optional public value head: pass ``aux_heads=`` (a ``cr_clean_aux_heads_v1`` archive bound to the
+actor) or load a ``cr_clean_train_bundle_v1`` archive directly, then call ``predict_value``. The
+value head reads only the public observation, like the policy.
 """
 from __future__ import annotations
 
@@ -20,6 +24,11 @@ from torch.nn import functional as F
 SCHEMA_MAJOR = 4
 SCHEMA_MINOR = 2
 ACTOR_FORMAT = "cr_clean_7way_v1"
+AUX_FORMAT = "cr_clean_aux_heads_v1"
+BUNDLE_FORMAT = "cr_clean_train_bundle_v1"
+AUX_KEYS = ("2_grid/aux_spatial_half", "4_heads/aux_belief", "4_heads/aux_val")
+VALUE_KEY = "4_heads/aux_val"
+VALUE_BINS = 51
 STRIDE_U32 = 3712
 VALID_BIT = 1 << 16
 EVEN_OK = (np.arange(576) % 18 != 0) & (np.arange(576) >= 18)
@@ -209,6 +218,7 @@ class Apex18MActor:
         npz_path: str | Path,
         static_tab: str | Path | np.ndarray | None = None,
         *,
+        aux_heads: str | Path | None = None,
         device: str | torch.device | None = None,
         compensated_bf16: bool | None = None,
         verify_hashes: bool = True,
@@ -218,8 +228,10 @@ class Apex18MActor:
         if not manifest_path.exists():
             raise FileNotFoundError(f"Missing companion manifest {manifest_path}")
         self.manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        if self.manifest.get("format") != ACTOR_FORMAT:
-            raise ValueError(f"Unsupported format {self.manifest.get('format')!r}, expected {ACTOR_FORMAT!r}")
+        fmt = self.manifest.get("format")
+        if fmt not in (ACTOR_FORMAT, BUNDLE_FORMAT):
+            raise ValueError(f"Unsupported format {fmt!r}, expected {ACTOR_FORMAT!r} or {BUNDLE_FORMAT!r}")
+        bundle = fmt == BUNDLE_FORMAT
         if (self.manifest.get("schema_major"), self.manifest.get("schema_minor")) != (SCHEMA_MAJOR, SCHEMA_MINOR):
             raise ValueError("Unsupported Schema version")
         if verify_hashes and sha256_file(npz) != self.manifest["npz_sha256"]:
@@ -240,8 +252,19 @@ class Apex18MActor:
         self.bf16 = bool(compensated_bf16) and self.device.type == "cuda"
 
         with np.load(npz) as z:
-            raw_params = {k: np.ascontiguousarray(z[k], dtype="<f4") for k in z.files}
+            if bundle:  # cr_clean_train_bundle_v1: read actor/* and STATIC_TAB, never the critic
+                raw_params = {k[6:]: np.ascontiguousarray(z[k], dtype="<f4") for k in z.files if k.startswith("actor/")}
+                raw_params["STATIC_TAB"] = np.ascontiguousarray(z["STATIC_TAB"], dtype="<f4")
+            else:
+                raw_params = {k: np.ascontiguousarray(z[k], dtype="<f4") for k in z.files}
         embedded_tab = raw_params.pop("STATIC_TAB", None)
+        aux = {k: raw_params.pop(k) for k in AUX_KEYS if k in raw_params}
+        if bundle and set(aux) != set(AUX_KEYS):
+            raise ValueError("train bundle is missing auxiliary heads")
+        if aux and not bundle:
+            raise ValueError("pure actor archive must not contain auxiliary heads")
+        if aux and aux_heads is not None:
+            raise ValueError("train bundle already carries the value head; do not also pass aux_heads")
 
         if static_tab is None:
             if embedded_tab is None:
@@ -261,6 +284,12 @@ class Apex18MActor:
                 h.update(memoryview(raw_params[k]).cast("B"))
             if h.hexdigest() != self.manifest["actor_sha256"]:
                 raise ValueError(f"actor_sha256 mismatch: {h.hexdigest()} != {self.manifest['actor_sha256']}")
+            if bundle and _digest(aux) != self.manifest["aux_sha256"]:
+                raise ValueError("aux_sha256 mismatch in train bundle")
+        if aux_heads is not None:
+            aux, self.aux_manifest = load_aux_heads(aux_heads, self.manifest["actor_sha256"], verify_hashes)
+        else:
+            self.aux_manifest = self.manifest if bundle else None
 
         self.p: dict[str, torch.Tensor] = {}
         self.low: dict[str, torch.Tensor] = {}
@@ -280,6 +309,12 @@ class Apex18MActor:
                 self.low[name] = (w - high.float()).bfloat16()
                 w = high
             self.p[name] = w
+        if aux:
+            w = aux[VALUE_KEY]
+            if w.shape != (self.cfg.d_plan, VALUE_BINS + 3):
+                raise ValueError(f"unexpected value head shape {w.shape}")
+            self.p[VALUE_KEY] = torch.tensor(w, device=self.device, dtype=torch.float32)
+        self.value_centers = torch.arange(-25, 26, device=self.device, dtype=torch.float32) * 0.06
 
         self.static = torch.tensor(np.clip(st, -4.0, 4.0), device=self.device, dtype=torch.bfloat16).float()
         self.geo = torch.tensor(_geo(), device=self.device, dtype=torch.float32)
@@ -358,17 +393,26 @@ class Apex18MActor:
         row = (0.5 * (h + h.flip(2))).mean(2, keepdim=True)
         return b + 0.30 * (both.repeat_interleave(4, 1) + project(row, "row"))
 
+    @property
+    def has_value_head(self) -> bool:
+        return VALUE_KEY in self.p
+
     @torch.inference_mode()
-    def forward_batch(self, packed_u32: np.ndarray, oracle_u32: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    def forward_batch(self, packed_u32: np.ndarray, oracle_u32: np.ndarray, *, return_value: bool = False):
         """Run unscaled T=1 FP32 forward pass.
 
         Args:
             packed_u32: uint32[B, 3712] public Schema 4.2 observation packets.
             oracle_u32: uint32[B, 4, 576, 4] public EffectOracle packets.
+            return_value: also return the raw public value-head output (needs aux heads).
         Returns:
             act_logits: float32[B, 7] over [WAIT, card0..3, ability0..1].
             tile_logits: float32[B, 4, 576] over 32x18 tiles for each hand slot.
+            aux_val (only with return_value): float32[B, 54]; columns 0..50 are the HL-Gauss value
+                logits, columns 51..53 a terminal-only win/draw/loss auxiliary (not a mid-game estimate).
         """
+        if return_value and not self.has_value_head:
+            raise ValueError("no value head loaded: pass aux_heads=... or load a train bundle")
         u_np = np.ascontiguousarray(packed_u32, dtype=np.uint32)
         o_np = np.ascontiguousarray(oracle_u32, dtype=np.uint32)
         if u_np.ndim == 1:
@@ -519,7 +563,20 @@ class Apex18MActor:
         act_raw = lin(h7, "4_heads/act_out").squeeze(-1)
         act_raw = torch.cat((act_raw[:, :1] + p["4_heads/wait_bias"][0], act_raw[:, 1:]), 1)
         act = _cap(act_raw, mask7, cfg.cap_act)
+        if return_value:
+            return act.cpu().numpy(), tile.cpu().numpy(), lin(dec[:, 0], VALUE_KEY).cpu().numpy()
         return act.cpu().numpy(), tile.cpu().numpy()
+
+    def predict_value(self, packed_u32: np.ndarray, oracle_u32: np.ndarray):
+        """Public value of each observation from its own seat's point of view.
+
+        Returns ``(value, win_prob, value_logits)``: ``value`` float32[B] in [-1, 1] is the
+        expected discounted terminal reward (+1 win, -1 loss, 0 draw), ``win_prob = (value + 1) / 2``
+        is the matching expected score, and ``value_logits`` float32[B, 51] are the HL-Gauss logits
+        over centers ``arange(-25, 26) * 0.06``.
+        """
+        _, _, aux_val = self.forward_batch(packed_u32, oracle_u32, return_value=True)
+        return decode_value(aux_val)
 
     def sample_action(
         self,
@@ -553,10 +610,47 @@ class Apex18MActor:
         return slot, 0, next_state
 
 
-def _self_test(npz: Path, device: str | None = None) -> None:
+def decode_value(aux_val: np.ndarray):
+    """Map raw aux_val outputs [B, 54] to ``(value, win_prob, value_logits)`` exactly as training does."""
+    logits = np.ascontiguousarray(np.asarray(aux_val, np.float32)[..., :VALUE_BINS])
+    z = torch.from_numpy(logits)
+    centers = torch.arange(-25, 26, dtype=torch.float32) * 0.06
+    value = torch.clamp((torch.softmax(z, -1) * centers).sum(-1), -1.0, 1.0)
+    return value.numpy(), (0.5 * (value + 1.0)).numpy(), logits
+
+
+def _digest(arrays: dict) -> str:
+    h = hashlib.sha256()
+    for k in sorted(arrays):
+        h.update(memoryview(np.ascontiguousarray(arrays[k], dtype="<f4")).cast("B"))
+    return h.hexdigest()
+
+
+def load_aux_heads(path: str | Path, actor_sha256: str, verify_hashes: bool = True):
+    """Load a cr_clean_aux_heads_v1 archive and check that it belongs to the given actor."""
+    npz = Path(path)
+    doc = json.loads(npz.with_suffix(".json").read_text(encoding="utf-8"))
+    if doc.get("format") != AUX_FORMAT:
+        raise ValueError(f"Unsupported aux format {doc.get('format')!r}, expected {AUX_FORMAT!r}")
+    if doc.get("actor_sha256") != actor_sha256:
+        raise ValueError("aux heads were exported for a different actor (actor_sha256 mismatch)")
+    if doc.get("value_bins") != VALUE_BINS:
+        raise ValueError("unexpected value-head geometry")
+    if verify_hashes and sha256_file(npz) != doc["npz_sha256"]:
+        raise ValueError("aux heads .npz SHA-256 mismatch against manifest")
+    with np.load(npz) as z:
+        aux = {k: np.ascontiguousarray(z[k], dtype="<f4") for k in z.files}
+    if set(aux) != set(AUX_KEYS):
+        raise ValueError(f"unexpected aux archive members {sorted(aux)}")
+    if verify_hashes and _digest(aux) != doc["aux_sha256"]:
+        raise ValueError("aux_sha256 mismatch")
+    return aux, doc
+
+
+def _self_test(npz: Path, device: str | None = None, aux_heads: Path | None = None) -> None:
     if device == "cpu":
         torch.set_num_threads(1)
-    actor = Apex18MActor(npz, device=device, verify_hashes=True)
+    actor = Apex18MActor(npz, aux_heads=aux_heads, device=device, verify_hashes=True)
     # Minimal valid Schema 4.2 synthetic packet (global token + 1 legal hand card)
     w = np.zeros((1, STRIDE_U32), dtype=np.uint32)
     w[0, 0] = 1792 | VALID_BIT
@@ -568,6 +662,10 @@ def _self_test(npz: Path, device: str | None = None) -> None:
     assert act.shape == (1, 7) and tile.shape == (1, 4, 576)
     assert np.isfinite(act).all() and np.isfinite(tile).all()
     slot, tid, _ = actor.sample_action(w[0], o[0], temps=STANDARD, rng_state=42)
+    if actor.has_value_head:
+        value, win_prob, logits = actor.predict_value(w, o)
+        assert logits.shape == (1, VALUE_BINS) and np.isfinite(logits).all() and -1.0 <= value[0] <= 1.0
+        print(f"VALUE HEAD OK: value={value[0]:+.4f} win_prob={win_prob[0]:.4f}")
     print(
         f"SELF-TEST PASS: profile={actor.cfg.name} update={actor.manifest['update']} "
         f"params={actor.manifest['actor_param_count']:,} cap_tile={actor.cfg.cap_tile} "
@@ -581,10 +679,11 @@ def main():
     p.add_argument("--self-test", action="store_true", help="Verify hashes and run a forward pass")
     p.add_argument("--actor", type=Path, default=Path(__file__).resolve().parents[1] /
                    "weights" / "actor_u008100.npz")
+    p.add_argument("--aux-heads", type=Path, help="optional cr_clean_aux_heads_v1 archive (public value head)")
     p.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     args = p.parse_args()
     if args.self_test:
-        _self_test(args.actor, device=args.device)
+        _self_test(args.actor, device=args.device, aux_heads=args.aux_heads)
     else:
         p.print_help()
 

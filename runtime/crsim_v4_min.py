@@ -16,6 +16,7 @@ BUILD = next((d for d in (ROOT / "sim" / "build", ROOT / "engine" / "build")
              ROOT / "sim" / "build")
 WEIGHTS = HERE.parent / "weights"
 ACTOR = WEIGHTS / "actor_u008100.npz"
+AUX_HEADS = WEIGHTS / "aux_heads_u008100.npz"
 I, P, U, S = C.c_int32, C.c_void_p, C.c_uint64, C.c_char_p
 
 
@@ -212,11 +213,14 @@ HOG = "HogRider Musketeer IceGolemite IceSpirits Skeletons Cannon Fireball Log".
 BAIT = "GoblinBarrel Knight Princess GoblinGang InfernoTower IceSpirits Rocket Log".split()
 
 
-def verify(actor, device):
+def verify(actor, device, aux_heads=None):
     sys.path.insert(0, str(HERE))  # Also works under python -I.
-    from apex18m_torch import Apex18MActor, init_seat_rng, torch
+    from apex18m_torch import BUNDLE_FORMAT, Apex18MActor, init_seat_rng, torch
     torch.set_num_threads(1)
-    bot = Apex18MActor(actor, device=device)
+    bundle = json.loads(Path(actor).with_suffix(".json").read_bytes()).get("format") == BUNDLE_FORMAT
+    bot = Apex18MActor(actor, aux_heads=None if bundle else aux_heads, device=device)
+    if bot.has_value_head:
+        print("Public value head loaded:", "train bundle" if bundle else Path(aux_heads).name)
     seed = 8100
     rng = [init_seat_rng(seed, s) for s in (0, 1)]
     checked = set()
@@ -240,6 +244,15 @@ def verify(actor, device):
                         raise RuntimeError(f"Privacy check failed for seat {s}")
                     checked.add(s)
                     print(f"tick={tick} side={s} packed and EffectOracle 0-bit diff")
+                    if bot.has_value_head:
+                        v_real = bot.forward_batch(w, o, return_value=True)[2]
+                        v_pert = bot.forward_batch(x, y, return_value=True)[2]
+                        if v_real.tobytes() != v_pert.tobytes():
+                            raise RuntimeError(f"Value head privacy check failed for seat {s}")
+                        print(f"tick={tick} side={s} value_logits 0-bit diff under private perturbation")
+                if bot.has_value_head and tick in (150, 300, 450):
+                    value, win_prob, _ = bot.predict_value(w, o)
+                    print(f"tick={tick} side={s} public value={value[0]:+.4f} win_prob={win_prob[0]:.4f}")
             for s, (w, o, _) in enumerate(obs):
                 slot, tile, rng[s] = bot.sample_action(w, o, rng_state=rng[s])
                 ok, reason = b.submit_action(s, slot, tile)
@@ -259,6 +272,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify", action="store_true", required=True)
     parser.add_argument("--device", default="cpu", choices=["cpu", "cuda"])
-    parser.add_argument("--actor", type=Path, default=ACTOR)
+    parser.add_argument("--actor", type=Path, default=ACTOR,
+                        help="pure actor .npz, or a train bundle .npz (carries its own value head)")
+    parser.add_argument("--aux-heads", type=Path, default=None,
+                        help=f"aux heads archive for the value head (default: {AUX_HEADS.name} if present)")
     args = parser.parse_args()
-    verify(args.actor, args.device)
+    aux = args.aux_heads or (AUX_HEADS if AUX_HEADS.exists() else None)
+    verify(args.actor, args.device, aux)

@@ -18,6 +18,10 @@ from .config import DEFAULT_PROFILE, PROFILES, make_cfg
 from .health import Health, chip_stats, clean, opening, verify
 
 
+def _user_path(text: str) -> Path:
+    return Path(text).expanduser()
+
+
 def options(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--run-dir", required=True, type=Path)
@@ -28,6 +32,16 @@ def options(argv=None):
     p.add_argument("--inject-exploiter", action="append", type=Path, default=[])
     p.add_argument("--exploiter-target", type=Path)
     p.add_argument("--exploiter-from-ckpt", type=Path)
+    p.add_argument("--init-from", type=_user_path, metavar="TRAIN_BUNDLE_NPZ",
+                   help="warm start from a cr_clean_train_bundle_v1 archive (actor + aux heads + critic)")
+    p.add_argument("--init-opt", type=_user_path, metavar="TRAIN_OPT_NPZ",
+                   help="with --init-from: also restore the matching AdamW/PPG optimizer state")
+    p.add_argument("--init-reset-clock", action="store_true",
+                   help="with --init-from: restart the schedule at update 0 / frame 0")
+    p.add_argument("--init-pool-actor", action="append", type=_user_path, default=[], metavar="ACTOR_NPZ",
+                   help="extra pure actor archive for the initial league (repeatable, new runs only)")
+    p.add_argument("--exploiter-from-bundle", action="store_true",
+                   help="with --init-from: train an exploiter whose opponents stay frozen at the bundle policy")
     p.add_argument("--cpu-test", action="store_true", help="Use E=4, T=4, K=2 and FP32 unless overridden")
     p.add_argument("--cpu-serial", action="store_true", help="One optimizer copy, scan four logical chips")
     p.add_argument("--warmup-wait", action="store_true", help="Test only: advance past opening banner")
@@ -70,6 +84,13 @@ def options(argv=None):
         p.error("remote restore requires --resume and --gcs-prefix")
     if a.exploiter_from_ckpt and (a.resume or a.exploiter_target):
         p.error("--exploiter-from-ckpt cannot be combined with --resume or --exploiter-target")
+    if a.init_from and (a.resume or a.exploiter_target or a.exploiter_from_ckpt):
+        p.error("--init-from starts a new run: it cannot be combined with --resume, --exploiter-target "
+                "or --exploiter-from-ckpt (use --init-from BUNDLE --exploiter-from-bundle for an exploiter)")
+    if not a.init_from and (a.init_opt or a.init_reset_clock or a.exploiter_from_bundle):
+        p.error("--init-opt, --init-reset-clock and --exploiter-from-bundle require --init-from")
+    if a.init_pool_actor and a.resume:
+        p.error("--init-pool-actor only seeds a new run; a resumed run restores its own league")
     if (min(a.workers, a.envs_per_chip, a.macro_ticks, a.ticks, a.checkpoint_every, a.total_frames, a.history_every) < 1
             or a.export_every < 0 or a.envs_per_chip % 4 or a.ticks % a.macro_ticks or a.macro_ticks % 2
             or a.seed < 0 or a.lr_scale <= 0 or (a.updates is not None and a.updates <= 0)):
@@ -86,6 +107,61 @@ def configuration(a, cfg) -> dict:
 
 def report(**record):
     print(json.dumps(clean(record), ensure_ascii=False, allow_nan=False), flush=True)
+
+
+def _warm_start(a, cfg, learner, league, tables):
+    """Learner state from a train bundle (and optionally its optimizer state); returns (state, actor_sha256)."""
+    from .bundle import load_opt_bundle, load_train_bundle
+    from .learner import _seed
+
+    actor, critic, _, doc = load_train_bundle(a.init_from, tables, profile=cfg.name,
+                                              critic_layers=a.critic_layers)
+    opt = load_opt_bundle(a.init_opt, doc)[0] if a.init_opt else None
+    update, frames = (0, 0) if a.init_reset_clock else (int(doc["update"]), int(doc["frames"]))
+    rng = int(a.seed)
+    if a.exploiter_from_bundle:
+        rng = int(np.random.SeedSequence([a.seed, update, 0x4558]).generate_state(1, dtype=np.uint64)[0])
+
+    def fresh(p):
+        zeros = {k: np.zeros_like(v) for k, v in p.items()}
+        return dict(m=zeros, v={k: np.zeros_like(v) for k, v in p.items()}, t=np.int32(0))
+
+    host = dict(
+        actor=dict(p=actor, **(opt["actor"] if opt else fresh(actor))),
+        critic=dict(p=critic, **(opt["critic"] if opt else fresh(critic))),
+        ppg_opt=dict(opt["ppg"]) if opt else fresh(actor),
+        rng=rng, critic_rng=_seed(rng, 20), update=update, frames=frames,
+        rollbacks=dict(ppo=0, ppg=0, critic=0, nonfinite=0),
+    )
+    state = learner.from_host(host)
+    league.update, league.frames = update, frames
+    oid = league.register(actor, update, kind="history", milestone=True)
+    report(event="init_from", bundle=a.init_from.name, npz_sha256=doc["npz_sha256"],
+           actor_sha256=doc["actor_sha256"], critic_sha256=doc["critic_sha256"],
+           source_update=doc["update"], source_frames=doc["frames"], update=update, frames=frames,
+           optimizer=("restored" if opt else "fresh"),
+           steps=[int(np.asarray(host[k]["t"])) for k in ("actor", "critic", "ppg_opt")],
+           exploiter=bool(a.exploiter_from_bundle), anchor_oid=oid, schedule=state["schedule"])
+    return state, doc["actor_sha256"]
+
+
+def _seed_pool(paths, template, league, tables, *, skip_sha=None):
+    """Register extra pure actors as initial league opponents (auxiliary heads zero-filled)."""
+    from .export import load_actor
+
+    for path in paths:
+        pure, _, doc = load_actor(path, tables)
+        if skip_sha is not None and doc["actor_sha256"] == skip_sha:
+            report(event="pool_actor_skipped", path=path.name, reason="same policy as --init-from")
+            continue
+        full = {k: np.zeros_like(v, dtype=np.float32) for k, v in template.items()}
+        for k, v in pure.items():
+            if k not in full or full[k].shape != np.shape(v):
+                raise ValueError(f"incompatible pool actor key {k} in {path}")
+            full[k] = np.asarray(v, dtype=np.float32)
+        oid = league.register(full, int(doc.get("update", 0)), kind="history")
+        report(event="pool_actor", path=path.name, oid=oid, actor_sha256=doc["actor_sha256"],
+               update=int(doc.get("update", 0)), pool_size=len(league.pool))
 
 
 def train(a):
@@ -142,9 +218,10 @@ def train(a):
                           cpu_serial=a.cpu_serial, lr_scale=a.lr_scale)
         league = League(a.seed, a.envs_per_chip, deck_pool=a.deck_pool, history_every=a.history_every,
                         sharp_frac=a.sharp_frac, adaptive_decks=a.adaptive_decks,
-                        exploiter_mode=bool(a.exploiter_target or a.exploiter_from_ckpt))
+                        exploiter_mode=bool(a.exploiter_target or a.exploiter_from_ckpt or a.exploiter_from_bundle))
         replay = TerminalReplay(capacity=512 if a.cpu_test else 32768, per_episode=2, seed=a.seed)
         clocks = (0, 0)
+        bundle_sha = None
 
         if a.resume:
             tree, saved = cp.load(root, hashes=hashes, config=config, mapped=(os.name != "nt"))
@@ -166,7 +243,9 @@ def train(a):
         else:
             if (root / "latest.json").exists() or (a.run_dir / "train.jsonl").exists():
                 raise FileExistsError("existing run, select --resume or a new directory")
-            if a.exploiter_from_ckpt:
+            if a.init_from:
+                state, bundle_sha = _warm_start(a, cfg, learner, league, tables)
+            elif a.exploiter_from_ckpt:
                 tree, saved = cp.load(a.exploiter_from_ckpt, hashes=hashes, mapped=False)
                 state = learner.from_host(tree["learner"])
                 replay.load_state_dict(tree["replay"])
@@ -197,6 +276,9 @@ def train(a):
                     league.register(actor, 0)
                 state = learner.init(actor, critic, seed=a.seed)
                 del actor, critic
+
+        if a.init_pool_actor:
+            _seed_pool(a.init_pool_actor, learner.export_weights(state), league, tables, skip_sha=bundle_sha)
 
         if a.inject_exploiter:
             template = learner.export_weights(state)

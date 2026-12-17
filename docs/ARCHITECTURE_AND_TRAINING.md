@@ -58,7 +58,8 @@ history and for its channel list in section 4.2.
 ## 3. Critic: Crit-Z2-DualLane-Fast (`train_cr/critic.py`)
 
 6,956,800 parameters, used only in training (the exported actor contains 0 critic and 0
-auxiliary parameters). It sees **both** seats' public packets (80 tokens, `d=256`, 2 layers) and is
+auxiliary parameters; since v1.1.0 the critic and the auxiliary heads are released separately,
+see section 8). It sees **both** seats' public packets (80 tokens, `d=256`, 2 layers) and is
 antisymmetric by construction: swapping the seats negates the value, matching the zero-sum
 game. Distributional value heads predict the terminal outcome.
 
@@ -134,3 +135,40 @@ the bottleneck the double-bank asynchronous pipeline in `train_cr/collect.py` is
 * Wave-3 evaluation: 128 games, 0 faults, 0 timeouts, 0 illegal actions; every action is validated
   by the engine and refused actions are counted.
 * No search, no opponent model at inference: one forward pass per decision (every 5 ticks).
+
+## 8. Released training state (v1.1.0)
+
+The `u = 8100` checkpoint of the released run was decoded read-only and split into three
+self-verifying archives (formats in [weights/README.md](../weights/README.md), code in
+`train_cr/bundle.py`). The policy tensors are bit-identical to `actor_u008100.npz`.
+
+| archive | content |
+|---|---|
+| `aux_heads_u008100` | `4_heads/aux_val [512, 54]`, `4_heads/aux_belief [512, 288]`, `2_grid/aux_spatial_half [256, 4]` (176,128 parameters) |
+| `train_bundle_u008100` | actor 101 tensors (19,590,225 + 176,128), critic 33 tensors (6,956,800), `STATIC_TAB` |
+| `train_opt_u008100` | AdamW `(m, v, t)` for the PPO actor step, the PPG phase and the critic |
+
+**Learner state at u = 8100.** `frames = 796,262,400`, optimizer steps actor 61,176 /
+critic 122,408 / PPG 7,648, 8 PPO rollbacks in the whole run (0 PPG, 0 critic, 0 non-finite).
+Schedule: stage 1 of the frame schedule (< 800 M frames), `lr = 1.5e-4 × lr_scale 0.5 = 7.5e-5`,
+`beta_prior = 0.00161`, `beta_tile = 0.00173`. Run flags: `mixed900`, `sharp_frac 0.5`,
+adaptive decks, `macro_ticks 32`, 128 envs per chip, 52 workers, BF16. There is no PopArt or
+other return normaliser: the critic and the value head predict HL-Gauss distributions over a
+fixed support. Not released: the 42-snapshot league, the 32,768-frame terminal replay and the
+RNG/collector clocks (a continued run re-seeds them from `--seed`).
+
+**Public value head.** `aux_val = z_dec[:, 0] @ W` with `W = 4_heads/aux_val`, where `z_dec[:, 0]`
+is the planner's final token 0 (the same token that feeds the WAIT head). Columns 0–50 are trained
+with a cross-entropy to an HL-Gauss target (`σ = 0.045`, centers `arange(-25, 26) * 0.06`) of the
+discounted terminal return, weight 0.08 in the PPO loss and 1.0 in the PPG phase; columns 51–53
+get a loss/draw/win cross-entropy on terminal frames only (weight 0.25 in PPG). Decoding:
+`value = clip(Σ softmax(aux_val[:, :51]) · centers, −1, 1)`, `win_prob = (value + 1) / 2`.
+Training-batch explained variance around u = 8100: `actor_val_ev ≈ 0.87` (critic ≈ 0.95).
+
+**Continuing.** `train_cr.run --init-from BUNDLE [--init-opt OPT]` rebuilds the learner from the
+archives, keeps `update`/`frames` (or resets them with `--init-reset-clock`), pins the bundle
+policy as a league anchor and then behaves like any other run: checkpoints, `--resume`,
+`--export`, GCS replicas. Measured on the real archives with the 4-device CPU fixture: two
+updates from the bundle (`u = 8100 → 8102`, with a PPG phase), a checkpoint, `--resume` to
+`u = 8103` and `--verify`, all with 0 faults and 0 rollbacks; with `--init-opt` one update
+moved the optimizer counters from `[61176, 122408, 7648]` to `[61178, 122412, 7650]`.

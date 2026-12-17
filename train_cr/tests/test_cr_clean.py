@@ -596,6 +596,114 @@ class TestCRClean(unittest.TestCase):
                 load_actor(out_npz, self.tables, expected_sha256="0" * 64)
 
 
+    def test_09_bundle_init_from_init_opt_and_resume(self):
+        from train_cr import bundle
+        with tempfile.TemporaryDirectory() as tmp_s:
+            tmp = Path(tmp_s)
+            base_args = ["--profile", "cpu_smoke", "--cpu-test", "--warmup-wait", "--ticks", "4",
+                         "--macro-ticks", "2", "--ppg-every", "2", "--checkpoint-every", "2", "--seed", "77"]
+            src = tmp / "src"
+            run.main([*base_args, "--run-dir", str(src), "--updates", "2"])
+            tree, meta = cp.load(src / "checkpoints")
+            L = tree["learner"]
+            steps0 = [int(np.asarray(L[k]["t"])) for k in ("actor", "critic", "ppg_opt")]
+            self.assertGreater(min(steps0), 0)
+            bdoc = bundle.save_train_bundle(tmp / "b.npz", L["actor"]["p"], L["critic"]["p"], self.tables,
+                                            profile="cpu_smoke", update=L["update"], frames=L["frames"])
+            odoc = bundle.save_opt_bundle(tmp / "o.npz", L, bundle_doc=bdoc, update=L["update"])
+            self.assertEqual(odoc["optimizer_steps"], steps0)
+            self.assertEqual(bdoc["actor_tensors"], len(L["actor"]["p"]))
+            # Deterministic archive bytes for identical tensors
+            again = bundle.save_train_bundle(tmp / "b2.npz", L["actor"]["p"], L["critic"]["p"], self.tables,
+                                             profile="cpu_smoke", update=L["update"], frames=L["frames"])
+            self.assertEqual(again["npz_sha256"], bdoc["npz_sha256"])
+            actor, critic, tab, doc = bundle.load_train_bundle(tmp / "b.npz", self.tables)
+            np.testing.assert_array_equal(tab, self.static)
+            for k, v in L["actor"]["p"].items():
+                np.testing.assert_array_equal(actor[k], v)
+            opt, _ = bundle.load_opt_bundle(tmp / "o.npz", doc)
+            self.assertEqual(int(opt["ppg"]["t"]), steps0[2])
+            aux_doc = bundle.save_aux_heads(tmp / "aux.npz", L["actor"]["p"], profile="cpu_smoke",
+                                            update=L["update"], actor_sha256=doc["actor_sha256"])
+            aux, _ = bundle.load_aux_heads(tmp / "aux.npz", actor_sha256=doc["actor_sha256"])
+            self.assertEqual(set(aux), set(model.AUX_KEYS))
+            self.assertEqual(aux_doc["value_bins"], 51)
+            with self.assertRaises(ValueError):
+                bundle.load_aux_heads(tmp / "aux.npz", actor_sha256="0" * 64)
+            # Tamper detection: one flipped byte, a foreign optimizer file, a wrong profile
+            bad = tmp / "bad.npz"
+            raw = bytearray((tmp / "b.npz").read_bytes())
+            raw[len(raw) // 2] ^= 1
+            bad.write_bytes(bytes(raw))
+            (tmp / "bad.json").write_bytes((tmp / "b.json").read_bytes())
+            with self.assertRaises(ValueError):
+                bundle.load_train_bundle(bad)
+            with self.assertRaises(ValueError):
+                bundle.load_opt_bundle(tmp / "o.npz", dict(doc, npz_sha256="0" * 64))
+            with self.assertRaises(ValueError):
+                bundle.load_train_bundle(tmp / "b.npz", profile=DEFAULT_PROFILE)
+            # CLI exclusivity
+            for argv in (["--init-opt", str(tmp / "o.npz")], ["--init-reset-clock"], ["--exploiter-from-bundle"],
+                         ["--init-from", str(tmp / "b.npz"), "--resume"],
+                         ["--init-from", str(tmp / "b.npz"), "--exploiter-target", str(tmp / "x.npz")]):
+                with self.assertRaises(SystemExit):
+                    run.options([*base_args, "--run-dir", str(tmp / "x"), *argv])
+            # Warm start with optimizer state keeps the clocks and continues the AdamW counters
+            warm = tmp / "warm"
+            run.main([*base_args, "--run-dir", str(warm), "--updates", "1",
+                      "--init-from", str(tmp / "b.npz"), "--init-opt", str(tmp / "o.npz")])
+            st, m = cp.load(warm / "checkpoints")
+            self.assertEqual(m["update"], L["update"] + 1)
+            steps1 = [int(np.asarray(st["learner"][k]["t"])) for k in ("actor", "critic", "ppg_opt")]
+            self.assertTrue(all(b >= a for a, b in zip(steps0, steps1)))
+            self.assertGreater(steps1[0], steps0[0])
+            self.assertGreater(steps1[1], steps0[1])
+            row = json.loads((warm / "health.json").read_text(encoding="utf-8"))
+            self.assertEqual(row["window"]["failures"], [])
+            self.assertEqual(sum(row["learn"]["rollback"].values()), 0)
+            # ... and the warm-started run resumes like any other run
+            run.main([*base_args, "--run-dir", str(warm), "--resume", "--updates", "1"])
+            self.assertEqual(cp.load(warm / "checkpoints")[1]["update"], L["update"] + 2)
+            # Clock reset + fresh optimizer + exploiter mode
+            fresh = tmp / "fresh"
+            run.main([*base_args, "--run-dir", str(fresh), "--updates", "1", "--init-from", str(tmp / "b.npz"),
+                      "--init-reset-clock", "--exploiter-from-bundle"])
+            st2, m2 = cp.load(fresh / "checkpoints")
+            self.assertEqual(m2["update"], 1)
+            self.assertTrue(st2["league"]["exploiter_mode"])
+
+    @unittest.skipUnless(__import__("importlib.util").util.find_spec("torch"), "PyTorch not installed")
+    def test_10_value_head_jax_torch_parity(self):
+        from train_cr import bundle
+        sys.path.insert(0, str(ROOT / "runtime"))
+        from apex18m_torch import Apex18MActor
+        cfg = make_cfg(DEFAULT_PROFILE)
+        actor = model.init_actor(cfg, np.random.default_rng(10))
+        crit = critic.init_critic(cfg, np.random.default_rng(11))
+        rng = np.random.default_rng(12)
+        for k in model.AUX_KEYS:  # make the value head non-trivial
+            actor[k] = (rng.standard_normal(actor[k].shape) * 0.05).astype(np.float32)
+        w = np.stack([p[0] for p in self.pkts[-8:]])
+        o = np.stack([p[1] for p in self.pkts[-8:]])
+        obs = contracts.decode_actor_public(w, o, self.static)
+        (act_j, _), aux = model.actor_forward(actor, obs, cfg, use_bf16=False, training=True)
+        logits_j = np.asarray(aux[0], np.float32)
+        self.assertEqual(logits_j.shape, (8, 54))
+        centers = np.arange(-25, 26, dtype=np.float32) * 0.06
+        value_j = np.clip((np.asarray(jax.nn.softmax(logits_j[:, :51], -1)) * centers).sum(-1), -1, 1)
+        with tempfile.TemporaryDirectory() as tmp_s:
+            path = Path(tmp_s) / "bundle.npz"
+            bundle.save_train_bundle(path, actor, crit, self.tables, update=0, frames=0)
+            bot = Apex18MActor(path, device="cpu")
+            self.assertTrue(bot.has_value_head)
+            act_t, _, aux_t = bot.forward_batch(w, o, return_value=True)
+            value_t, win_t, logits_t = bot.predict_value(w, o)
+        np.testing.assert_allclose(aux_t, logits_j, atol=1e-4, rtol=0)
+        np.testing.assert_allclose(logits_t, logits_j[:, :51], atol=1e-4, rtol=0)
+        np.testing.assert_allclose(value_t, value_j, atol=1e-5, rtol=0)
+        np.testing.assert_allclose(win_t, 0.5 * (value_j + 1.0), atol=1e-5, rtol=0)
+        np.testing.assert_allclose(act_t, np.asarray(act_j), atol=1e-3, rtol=0)
+
     def test_07_rollback_kl_and_nan(self):
         cfg = make_cfg("cpu_smoke")
         lrn = learner.Learner(cfg, self.static, macro_ticks=2, critic_epochs=1, use_bf16=False)

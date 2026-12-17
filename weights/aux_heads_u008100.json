@@ -1,0 +1,39 @@
+{
+  "actor_sha256": "c4400b7aa9f4d4483fd4549b38972a7935510db88eeebbcb38280b4dcc344a5f",
+  "aux_param_count": 176128,
+  "aux_sha256": "17ae2c4b6e35c0a00f2a0897fef49eae10409c0961339e5bcb002d90aae0d6a9",
+  "aux_shapes": {
+    "2_grid/aux_spatial_half": [
+      256,
+      4
+    ],
+    "4_heads/aux_belief": [
+      512,
+      288
+    ],
+    "4_heads/aux_val": [
+      512,
+      54
+    ]
+  },
+  "format": "cr_clean_aux_heads_v1",
+  "npz_sha256": "45ccf4bc1cc3cd9eb592af1fd4420db6cdf584e7f04ffad1ec4526b2a3a551c6",
+  "profile": "apex_18m_7way",
+  "terminal_wdl_slice": [
+    51,
+    54
+  ],
+  "update": 8100,
+  "value_bins": 51,
+  "value_centers": [
+    -1.5,
+    1.5,
+    0.06
+  ],
+  "value_input": "z_dec[:, 0] (final planner token 0)",
+  "value_key": "4_heads/aux_val",
+  "value_slice": [
+    0,
+    51
+  ]
+}
