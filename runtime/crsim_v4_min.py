@@ -1,4 +1,10 @@
-"""Single-battle Schema 4.2 interface. Only --verify imports PyTorch."""
+"""Single-battle Schema 4.2 interface. Only --verify imports PyTorch.
+
+--verify plays a 600-tick battle with the pure actor and the release sampler. With
+--decision weights/decision.json it plays the same battle with the gate_sharp public
+sampler (runtime/apex18m_decision.py) and also checks that its actions are unchanged
+under the private-state perturbation.
+"""
 import argparse
 import ctypes as C
 import hashlib
@@ -213,10 +219,31 @@ HOG = "HogRider Musketeer IceGolemite IceSpirits Skeletons Cannon Fireball Log".
 BAIT = "GoblinBarrel Knight Princess GoblinGang InfernoTower IceSpirits Rocket Log".split()
 
 
-def verify(actor, device, aux_heads=None):
+def load_decision(path):
+    """Read a decision.json, return (actor path, Settings, sample_action). Refuses edited settings."""
     sys.path.insert(0, str(HERE))  # Also works under python -I.
-    from apex18m_torch import BUNDLE_FORMAT, Apex18MActor, init_seat_rng, torch
+    from apex18m_decision import Settings, sample_action
+    path = Path(path)
+    meta = json.loads(path.read_bytes())
+    policy = Settings(**meta["settings"])
+    if policy.encode() != meta["mode"]:
+        raise ValueError("decision.json settings do not match its mode code")
+    return path.parent / meta["actor"], meta, policy, sample_action
+
+
+def verify(actor, device, aux_heads=None, decision=None):
+    sys.path.insert(0, str(HERE))  # Also works under python -I.
+    from apex18m_torch import BUNDLE_FORMAT, Apex18MActor, init_seat_rng, sha256_file, torch
     torch.set_num_threads(1)
+    policy = None
+    if decision is not None:
+        paired, meta, policy, decide = load_decision(decision)
+        actor = Path(actor or paired)
+        if sha256_file(actor) != meta["npz_sha256"]:
+            raise ValueError(f"{Path(decision).name} is bound to {meta['actor']} "
+                             f"(npz_sha256 {meta['npz_sha256'][:12]}...), not {actor.name}")
+        print(f"Decision policy {meta['mode']} on {actor.name}")
+    actor = Path(actor or ACTOR)
     bundle = json.loads(Path(actor).with_suffix(".json").read_bytes()).get("format") == BUNDLE_FORMAT
     bot = Apex18MActor(actor, aux_heads=None if bundle else aux_heads, device=device)
     if bot.has_value_head:
@@ -242,8 +269,15 @@ def verify(actor, device, aux_heads=None):
                     x, y, err = clone.extract_obs_v4_public(s)
                     if err or clone.state_hash() == b.state_hash() or not np.array_equal(w, x) or not np.array_equal(o, y):
                         raise RuntimeError(f"Privacy check failed for seat {s}")
+                    real, pert = bot.forward_batch(w, o), bot.forward_batch(x, y)
+                    if any(a.tobytes() != b_.tobytes() for a, b_ in zip(real, pert)):
+                        raise RuntimeError(f"Policy logits privacy check failed for seat {s}")
+                    if policy is not None:
+                        if decide(bot, w, o, rng[s], policy) != decide(bot, x, y, rng[s], policy):
+                            raise RuntimeError(f"Decision privacy check failed for seat {s}")
                     checked.add(s)
-                    print(f"tick={tick} side={s} packed and EffectOracle 0-bit diff")
+                    print(f"tick={tick} side={s} packed, EffectOracle and policy logits 0-bit diff"
+                          + ("; decision action identical" if policy is not None else ""))
                     if bot.has_value_head:
                         v_real = bot.forward_batch(w, o, return_value=True)[2]
                         v_pert = bot.forward_batch(x, y, return_value=True)[2]
@@ -254,7 +288,10 @@ def verify(actor, device, aux_heads=None):
                     value, win_prob, _ = bot.predict_value(w, o)
                     print(f"tick={tick} side={s} public value={value[0]:+.4f} win_prob={win_prob[0]:.4f}")
             for s, (w, o, _) in enumerate(obs):
-                slot, tile, rng[s] = bot.sample_action(w, o, rng_state=rng[s])
+                if policy is None:
+                    slot, tile, rng[s] = bot.sample_action(w, o, rng_state=rng[s])
+                else:
+                    slot, tile, rng[s] = decide(bot, w, o, rng[s], policy)
                 ok, reason = b.submit_action(s, slot, tile)
                 if not ok:
                     raise RuntimeError(f"Rejected action at tick {tick}, reason={reason}")
@@ -265,17 +302,25 @@ def verify(actor, device, aux_heads=None):
         if not plays or len(checked) != 2:
             raise RuntimeError("Expected plays and non-mask effects for both privacy checks")
         print("EffectOracle ch0..15 nonzero:", counts.tolist())
-        print(f"VERIFY PASS device={device} ticks=600 plays={plays} faults=0 refusals=0")
+        mode = "pure STANDARD" if policy is None else "decision " + meta["mode"]
+        print(f"VERIFY PASS actor={actor.name} sampler={mode} device={device} "
+              f"ticks=600 plays={plays} faults=0 refusals=0")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify", action="store_true", required=True)
     parser.add_argument("--device", default="cpu", choices=["cpu", "cuda"])
-    parser.add_argument("--actor", type=Path, default=ACTOR,
-                        help="pure actor .npz, or a train bundle .npz (carries its own value head)")
+    parser.add_argument("--actor", type=Path, default=None,
+                        help=f"pure actor .npz, or a train bundle .npz (carries its own value head); "
+                             f"default {ACTOR.name}, or the actor named in --decision")
     parser.add_argument("--aux-heads", type=Path, default=None,
-                        help=f"aux heads archive for the value head (default: {AUX_HEADS.name} if present)")
+                        help=f"aux heads archive for the value head (default with {ACTOR.name}: "
+                             f"{AUX_HEADS.name} if present)")
+    parser.add_argument("--decision", type=Path, default=None,
+                        help="decision.json of the gate_sharp public sampler (binds its own actor)")
     args = parser.parse_args()
-    aux = args.aux_heads or (AUX_HEADS if AUX_HEADS.exists() else None)
-    verify(args.actor, args.device, aux)
+    aux = args.aux_heads
+    if aux is None and args.decision is None and args.actor in (None, ACTOR) and AUX_HEADS.exists():
+        aux = AUX_HEADS  # the aux heads are bound to actor_u008100 only
+    verify(args.actor, args.device, aux, args.decision)

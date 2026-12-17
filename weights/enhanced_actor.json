@@ -1,0 +1,27 @@
+{
+  "actor_param_count": 19590225,
+  "actor_sha256": "ea8dae5fc4520d3130e81e57893834108c47a658b63554877bb5c1d41497ff6f",
+  "aux_param_count": 0,
+  "cap_tile": 10.0,
+  "card_desc_sha256": "465574b70c681285e4a22431b2edfc4df8b4903aa9f35643c20d52dd24abd696",
+  "critic_param_count": 0,
+  "crtb_sha256": "9bfbf96d4932b721360edccfac6dbaeeb1ab6c1c31c12595a81c977bb491608d",
+  "default_eval_temps": [
+    1.0,
+    0.5,
+    0.5
+  ],
+  "format": "cr_clean_7way_v1",
+  "ghost_horizon": 60,
+  "ghost_idle_mode": 1,
+  "layout_sha256": "cbf749f5c3d9450afd66fa15e09c562021dd95df42f7efd9a77dbf40d37ff343",
+  "npz_sha256": "481a3f3a082368352cbbbbb829aeac351ab31f3057e95e0b6b1c6e5506adfb64",
+  "observer_abi_version": 3,
+  "profile": "apex_18m_7way",
+  "schema_major": 4,
+  "schema_minor": 2,
+  "schema_sha256": "40ea77ad4d4d5741160a1901549bfff45dd888557195d49a03c3f6bc731cb373",
+  "static_tab_sha256": "dfd039e30c5d0aaf435d2d48eb7ee409eeb8cb51adfe6c7e67b223e17a8855b7",
+  "update": 99002,
+  "weights_unbaked_t1": true
+}

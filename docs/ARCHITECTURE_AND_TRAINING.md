@@ -134,7 +134,9 @@ the bottleneck the double-bank asynchronous pipeline in `train_cr/collect.py` is
 * The 0-bit leakage check runs on real battles, not synthetic inputs.
 * Wave-3 evaluation: 128 games, 0 faults, 0 timeouts, 0 illegal actions; every action is validated
   by the engine and refused actions are counted.
-* No search, no opponent model at inference: one forward pass per decision (every 5 ticks).
+* No search, no opponent model at inference: one forward pass per decision (every 5 ticks). The
+  v1.2.0 `gate_sharp` sampler keeps this: it only recalibrates the actor's own distributions and
+  reads public spell-damage predictions (section 9).
 
 ## 8. Released training state (v1.1.0)
 
@@ -172,3 +174,52 @@ policy as a league anchor and then behaves like any other run: checkpoints, `--r
 updates from the bundle (`u = 8100 → 8102`, with a PPG phase), a checkpoint, `--resume` to
 `u = 8103` and `--verify`, all with 0 faults and 0 rollbacks; with `--init-opt` one update
 moved the optimizer counters from `[61176, 122408, 7648]` to `[61178, 122412, 7650]`.
+
+## 9. v1.2.0: checkpoint soup and public decision calibration
+
+v1.2.0 adds no PPO update. It combines the exports of the released run and changes how actions
+are drawn from the network, all on public information.
+
+**Checkpoint soup.** The run's late exports `u = 7500, 8100, 8400, 8700, 9000, 9600, 9900, 10144`
+lie in one basin (pairwise cosine similarity of the flattened policy weights ≥ 0.995). Their FP64 mean, cast to
+FP32 and exported with the original exporter, is `enhanced_actor.npz`; `scripts/make_soup.py`
+reproduces it byte for byte. With the release sampler it scored 111/128 (BT 2017.93) on the standard
+128 games, but 196/256 (BT 1871.65) on the 256-game hold-out: the standard slice favours it.
+
+**`gate_sharp` sampler** (`runtime/apex18m_decision.py`, settings in `weights/decision.json`).
+The release sampler keeps P(WAIT) and divides only the conditional card and tile logits by 0.5.
+`gate_sharp` separates the three decisions:
+
+* *Gate.* With `L = logsumexp(legal card logits) − WAIT logit` and own elixir `m`, the play
+  log-odds become `2.3 · (L + 1.8) − 1.8 + clip((m − 9.2) / 0.7, 0, 1)`. On 43,581 actionable
+  self-play states, states the network played in under 3 % of the time drop from a mean play
+  probability of 0.500 % to 0.0147 %, states at 14 % or more rise from 56.60 % to 76.55 %: play is
+  concentrated on confident moments, and a full elixir bar is not left idle.
+* *Card and tile.* Conditional card temperature 0.28; tile temperature 0.20 for troops and
+  buildings, 0.25 for spells.
+* *Spell finish.* In overtime, in the closing ticks of regulation or on the king tower, a spell
+  whose EffectOracle crown-damage channel (quantised to 500/32 HP, in-flight damage included)
+  covers the remaining HP of a low enemy tower is cast directly; in overtime an affordable
+  two-spell combination counts too, the second spell being decided again on the next public
+  packet. Rules keep it from spending a defensive reserve while a tower may fall anyway.
+
+The settings were chosen with paired self-play duels against the soup on training decks and the
+standard slice (BF16 TPU batches, with a CPU/PyTorch equivalence check of the distributions, max probability difference
+2.4e-7), frozen and registered before the hold-out was scored. An ablation with the same finish
+rule but the release gate and temperatures scored 17 points less over 384 games (hold-out −20,
+paired p = 0.0033), so the joint calibration carries most of the gain.
+
+**`safe_crown`** (`best_actor.npz`) is the soup with 515 coefficients changed: the 512-d action
+projection `4_heads/act_out` and `4_heads/wait_bias`, distilled by L-BFGS (FP64) towards a
+calibrated-sampler teacher on public self-play states, and two entries of the public physics
+weights `4_heads/alpha_phys`. It runs with the unmodified `Apex18MActor` and `STANDARD = (1.0, 0.5, 0.5)`.
+Do not apply `decision.json` on top of it; the calibration would be applied twice.
+
+**Evaluation.** Wave-3 panel as in section 6, extended to 24 clusters (128 standard + 256
+hold-out) plus 128 games drawn after selection; per-cluster records, paired bootstrap (100,000
+stratified resamples) and exact randomisation tests are in `weights/evidence/`. Over all 512
+games `gate_sharp` scored 437/512, BT 1989.96 ± 32.75, against 404/512, BT 1906.22 for the soup
+with the release sampler on the same games (+33 points, p = 0.00097). Its decisions take 9.71 ms
+on average when a play is legal (RTX 4060 Laptop GPU), and 112 sampled states per policy showed
+0 differing packet bits, logit bits or actions under private-state perturbation.
+

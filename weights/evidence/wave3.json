@@ -1,0 +1,1482 @@
+{
+  "calibration_sha256": "065a280cb21c2d1a24ea2eebf30c07782344209945e8e808d13e3649484900ea",
+  "anchor": "Everlight 1500",
+  "standard_clusters": [
+    0,
+    7
+  ],
+  "holdout_clusters": [
+    8,
+    23
+  ],
+  "models": {
+    "soup_all8": {
+      "actor_sha256": "ea8dae5fc4520d3130e81e57893834108c47a658b63554877bb5c1d41497ff6f",
+      "deployment": "pure",
+      "standard": {
+        "bt": {
+          "rating": 2017.929211074641,
+          "se": 53.6566633222758,
+          "ci95_lo": 1921.5093026039576,
+          "ci95_hi": 2145.2098015524252,
+          "score": 111.0,
+          "games": 128
+        },
+        "h2h": {
+          "buttercup": {
+            "points": 15.0,
+            "games": 16,
+            "wins": 15,
+            "draws": 0,
+            "losses": 1,
+            "ci95_lo": 0.8125,
+            "ci95_hi": 1.0
+          },
+          "first_light_cr": {
+            "points": 16.0,
+            "games": 16,
+            "wins": 16,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "royale_fish_b_v275": {
+            "points": 15.0,
+            "games": 16,
+            "wins": 15,
+            "draws": 0,
+            "losses": 1,
+            "ci95_lo": 0.8125,
+            "ci95_hi": 1.0
+          },
+          "cr_bench_moonlight": {
+            "points": 16.0,
+            "games": 16,
+            "wins": 16,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "cr_bench_master_m169": {
+            "points": 16.0,
+            "games": 16,
+            "wins": 16,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "cr_rl_public_ppo_724m": {
+            "points": 16.0,
+            "games": 16,
+            "wins": 16,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "kata_r3_102m_u2300": {
+            "points": 6.0,
+            "games": 16,
+            "wins": 6,
+            "draws": 0,
+            "losses": 10,
+            "ci95_lo": 0.125,
+            "ci95_hi": 0.625
+          },
+          "golemsmash_latest": {
+            "points": 11.0,
+            "games": 16,
+            "wins": 11,
+            "draws": 0,
+            "losses": 5,
+            "ci95_lo": 0.4375,
+            "ci95_hi": 0.9375
+          }
+        },
+        "behavior": {
+          "total_games": 128,
+          "valid_games": 128,
+          "faults": 0,
+          "timeouts": 0,
+          "plays_per_min": 9.725263634931444,
+          "first_play_tick": 185.1171875,
+          "zero_play_games": 0,
+          "mean_wall_ms": 60669.342319546326,
+          "max_step_ms": 1789.9288999906275,
+          "decisions": 107935,
+          "card_plays": 4571,
+          "abilities": 0,
+          "waits": 103364,
+          "play_rate": 0.042349562236531246,
+          "wait_rate": 0.9576504377634688,
+          "illegal": 0,
+          "wall_per_decision_ms": 71.94770757309426
+        }
+      },
+      "holdout": {
+        "bt": {
+          "rating": 1871.6546833947348,
+          "se": 36.112532510878026,
+          "ci95_lo": 1813.6305901895096,
+          "ci95_hi": 1942.0233965497082,
+          "score": 196.0,
+          "games": 256
+        },
+        "h2h": {
+          "buttercup": {
+            "points": 25.0,
+            "games": 32,
+            "wins": 25,
+            "draws": 0,
+            "losses": 7,
+            "ci95_lo": 0.65625,
+            "ci95_hi": 0.90625
+          },
+          "first_light_cr": {
+            "points": 29.0,
+            "games": 32,
+            "wins": 29,
+            "draws": 0,
+            "losses": 3,
+            "ci95_lo": 0.8125,
+            "ci95_hi": 1.0
+          },
+          "royale_fish_b_v275": {
+            "points": 28.0,
+            "games": 32,
+            "wins": 28,
+            "draws": 0,
+            "losses": 4,
+            "ci95_lo": 0.78125,
+            "ci95_hi": 0.96875
+          },
+          "cr_bench_moonlight": {
+            "points": 32.0,
+            "games": 32,
+            "wins": 32,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "cr_bench_master_m169": {
+            "points": 32.0,
+            "games": 32,
+            "wins": 32,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "cr_rl_public_ppo_724m": {
+            "points": 21.0,
+            "games": 32,
+            "wins": 21,
+            "draws": 0,
+            "losses": 11,
+            "ci95_lo": 0.5,
+            "ci95_hi": 0.8125
+          },
+          "kata_r3_102m_u2300": {
+            "points": 16.0,
+            "games": 32,
+            "wins": 16,
+            "draws": 0,
+            "losses": 16,
+            "ci95_lo": 0.34375,
+            "ci95_hi": 0.65625
+          },
+          "golemsmash_latest": {
+            "points": 13.0,
+            "games": 32,
+            "wins": 13,
+            "draws": 0,
+            "losses": 19,
+            "ci95_lo": 0.25,
+            "ci95_hi": 0.5625
+          }
+        },
+        "behavior": {
+          "total_games": 256,
+          "valid_games": 256,
+          "faults": 0,
+          "timeouts": 0,
+          "plays_per_min": 9.68341338794988,
+          "first_play_tick": 190.078125,
+          "zero_play_games": 0,
+          "mean_wall_ms": 36700.13766327157,
+          "max_step_ms": 693.3389999903738,
+          "decisions": 214834,
+          "card_plays": 8929,
+          "abilities": 0,
+          "waits": 205905,
+          "play_rate": 0.04156232253740097,
+          "wait_rate": 0.958437677462599,
+          "illegal": 0,
+          "wall_per_decision_ms": 43.73253415100739
+        }
+      },
+      "combined": {
+        "bt": {
+          "rating": 1920.3785488915748,
+          "se": 33.33183400159866,
+          "ci95_lo": 1863.725451359875,
+          "ci95_hi": 2004.5811625753174,
+          "score": 307.0,
+          "games": 384
+        },
+        "h2h": {
+          "buttercup": {
+            "points": 40.0,
+            "games": 48,
+            "wins": 40,
+            "draws": 0,
+            "losses": 8,
+            "ci95_lo": 0.7291666666666666,
+            "ci95_hi": 0.9166666666666666
+          },
+          "first_light_cr": {
+            "points": 45.0,
+            "games": 48,
+            "wins": 45,
+            "draws": 0,
+            "losses": 3,
+            "ci95_lo": 0.875,
+            "ci95_hi": 1.0
+          },
+          "royale_fish_b_v275": {
+            "points": 43.0,
+            "games": 48,
+            "wins": 43,
+            "draws": 0,
+            "losses": 5,
+            "ci95_lo": 0.8125,
+            "ci95_hi": 0.9583333333333334
+          },
+          "cr_bench_moonlight": {
+            "points": 48.0,
+            "games": 48,
+            "wins": 48,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "cr_bench_master_m169": {
+            "points": 48.0,
+            "games": 48,
+            "wins": 48,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "cr_rl_public_ppo_724m": {
+            "points": 37.0,
+            "games": 48,
+            "wins": 37,
+            "draws": 0,
+            "losses": 11,
+            "ci95_lo": 0.6453125000000001,
+            "ci95_hi": 0.8958333333333334
+          },
+          "kata_r3_102m_u2300": {
+            "points": 22.0,
+            "games": 48,
+            "wins": 22,
+            "draws": 0,
+            "losses": 26,
+            "ci95_lo": 0.3333333333333333,
+            "ci95_hi": 0.5833333333333334
+          },
+          "golemsmash_latest": {
+            "points": 24.0,
+            "games": 48,
+            "wins": 24,
+            "draws": 0,
+            "losses": 24,
+            "ci95_lo": 0.3541666666666667,
+            "ci95_hi": 0.6458333333333334
+          }
+        },
+        "behavior": {
+          "total_games": 384,
+          "valid_games": 384,
+          "faults": 0,
+          "timeouts": 0,
+          "plays_per_min": 9.69736347027707,
+          "first_play_tick": 188.42447916666666,
+          "zero_play_games": 0,
+          "mean_wall_ms": 44689.87254869649,
+          "max_step_ms": 1789.9288999906275,
+          "decisions": 322769,
+          "card_plays": 13500,
+          "abilities": 0,
+          "waits": 309269,
+          "play_rate": 0.041825578044979536,
+          "wait_rate": 0.9581744219550204,
+          "illegal": 0,
+          "wall_per_decision_ms": 53.16777961545084
+        }
+      }
+    },
+    "close": {
+      "actor_sha256": "ea8dae5fc4520d3130e81e57893834108c47a658b63554877bb5c1d41497ff6f",
+      "deployment": "zZABq_wAAMgAyADIAAAAAAAAAAADIAA",
+      "standard": {
+        "bt": {
+          "rating": 2030.064991360421,
+          "se": 54.53647479852345,
+          "ci95_lo": 1934.3223337784202,
+          "ci95_hi": 2168.747530739264,
+          "score": 112.0,
+          "games": 128
+        },
+        "h2h": {
+          "buttercup": {
+            "points": 15.0,
+            "games": 16,
+            "wins": 15,
+            "draws": 0,
+            "losses": 1,
+            "ci95_lo": 0.8125,
+            "ci95_hi": 1.0
+          },
+          "first_light_cr": {
+            "points": 16.0,
+            "games": 16,
+            "wins": 16,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "royale_fish_b_v275": {
+            "points": 15.0,
+            "games": 16,
+            "wins": 15,
+            "draws": 0,
+            "losses": 1,
+            "ci95_lo": 0.8125,
+            "ci95_hi": 1.0
+          },
+          "cr_bench_moonlight": {
+            "points": 16.0,
+            "games": 16,
+            "wins": 16,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "cr_bench_master_m169": {
+            "points": 16.0,
+            "games": 16,
+            "wins": 16,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "cr_rl_public_ppo_724m": {
+            "points": 16.0,
+            "games": 16,
+            "wins": 16,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "kata_r3_102m_u2300": {
+            "points": 7.0,
+            "games": 16,
+            "wins": 7,
+            "draws": 0,
+            "losses": 9,
+            "ci95_lo": 0.1875,
+            "ci95_hi": 0.6875
+          },
+          "golemsmash_latest": {
+            "points": 11.0,
+            "games": 16,
+            "wins": 11,
+            "draws": 0,
+            "losses": 5,
+            "ci95_lo": 0.4375,
+            "ci95_hi": 0.9375
+          }
+        },
+        "behavior": {
+          "total_games": 128,
+          "valid_games": 128,
+          "faults": 0,
+          "timeouts": 0,
+          "plays_per_min": 9.6795950954979,
+          "first_play_tick": 185.1171875,
+          "zero_play_games": 0,
+          "mean_wall_ms": 36063.39974379557,
+          "max_step_ms": 883.1255999975838,
+          "decisions": 107114,
+          "card_plays": 4504,
+          "abilities": 0,
+          "waits": 102610,
+          "play_rate": 0.042048658438672816,
+          "wait_rate": 0.9579513415613272,
+          "illegal": 0,
+          "wall_per_decision_ms": 43.0953485744705
+        },
+        "vs_reference": {
+          "n_clusters": 64,
+          "delta_points": 1.0,
+          "delta_pp": 0.78125,
+          "paired_se_pp": 0.78125,
+          "ci95_pp": [
+            0.0,
+            2.34375
+          ],
+          "p_two_sided": 1.0,
+          "clusters_better": 1,
+          "clusters_equal": 63,
+          "clusters_worse": 0,
+          "h2h_delta_points": {
+            "buttercup": 0.0,
+            "first_light_cr": 0.0,
+            "royale_fish_b_v275": 0.0,
+            "cr_bench_moonlight": 0.0,
+            "cr_bench_master_m169": 0.0,
+            "cr_rl_public_ppo_724m": 0.0,
+            "kata_r3_102m_u2300": 1.0,
+            "golemsmash_latest": 0.0
+          }
+        }
+      },
+      "holdout": {
+        "bt": {
+          "rating": 1880.8880923779868,
+          "se": 36.42424455333043,
+          "ci95_lo": 1822.0426211589704,
+          "ci95_hi": 1949.5194556239371,
+          "score": 198.0,
+          "games": 256
+        },
+        "h2h": {
+          "buttercup": {
+            "points": 25.0,
+            "games": 32,
+            "wins": 25,
+            "draws": 0,
+            "losses": 7,
+            "ci95_lo": 0.65625,
+            "ci95_hi": 0.90625
+          },
+          "first_light_cr": {
+            "points": 29.0,
+            "games": 32,
+            "wins": 29,
+            "draws": 0,
+            "losses": 3,
+            "ci95_lo": 0.8125,
+            "ci95_hi": 1.0
+          },
+          "royale_fish_b_v275": {
+            "points": 29.0,
+            "games": 32,
+            "wins": 29,
+            "draws": 0,
+            "losses": 3,
+            "ci95_lo": 0.8125,
+            "ci95_hi": 1.0
+          },
+          "cr_bench_moonlight": {
+            "points": 32.0,
+            "games": 32,
+            "wins": 32,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "cr_bench_master_m169": {
+            "points": 32.0,
+            "games": 32,
+            "wins": 32,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "cr_rl_public_ppo_724m": {
+            "points": 21.0,
+            "games": 32,
+            "wins": 21,
+            "draws": 0,
+            "losses": 11,
+            "ci95_lo": 0.5,
+            "ci95_hi": 0.8125
+          },
+          "kata_r3_102m_u2300": {
+            "points": 17.0,
+            "games": 32,
+            "wins": 17,
+            "draws": 0,
+            "losses": 15,
+            "ci95_lo": 0.375,
+            "ci95_hi": 0.6882812499999957
+          },
+          "golemsmash_latest": {
+            "points": 13.0,
+            "games": 32,
+            "wins": 13,
+            "draws": 0,
+            "losses": 19,
+            "ci95_lo": 0.25,
+            "ci95_hi": 0.5625
+          }
+        },
+        "behavior": {
+          "total_games": 256,
+          "valid_games": 256,
+          "faults": 0,
+          "timeouts": 0,
+          "plays_per_min": 9.670236798838337,
+          "first_play_tick": 190.078125,
+          "zero_play_games": 0,
+          "mean_wall_ms": 37973.56243397383,
+          "max_step_ms": 1023.3814000093844,
+          "decisions": 214094,
+          "card_plays": 8887,
+          "abilities": 0,
+          "waits": 205207,
+          "play_rate": 0.04150980410473904,
+          "wait_rate": 0.958490195895261,
+          "illegal": 0,
+          "wall_per_decision_ms": 45.40637282267275
+        },
+        "vs_reference": {
+          "n_clusters": 128,
+          "delta_points": 2.0,
+          "delta_pp": 0.78125,
+          "paired_se_pp": 0.5524271728019903,
+          "ci95_pp": [
+            0.0,
+            1.953125
+          ],
+          "p_two_sided": 0.5,
+          "clusters_better": 2,
+          "clusters_equal": 126,
+          "clusters_worse": 0,
+          "h2h_delta_points": {
+            "buttercup": 0.0,
+            "first_light_cr": 0.0,
+            "royale_fish_b_v275": 1.0,
+            "cr_bench_moonlight": 0.0,
+            "cr_bench_master_m169": 0.0,
+            "cr_rl_public_ppo_724m": 0.0,
+            "kata_r3_102m_u2300": 1.0,
+            "golemsmash_latest": 0.0
+          }
+        }
+      },
+      "combined": {
+        "bt": {
+          "rating": 1929.8362413141178,
+          "se": 33.637007984344436,
+          "ci95_lo": 1876.3500923640886,
+          "ci95_hi": 2021.119599695901,
+          "score": 310.0,
+          "games": 384
+        },
+        "h2h": {
+          "buttercup": {
+            "points": 40.0,
+            "games": 48,
+            "wins": 40,
+            "draws": 0,
+            "losses": 8,
+            "ci95_lo": 0.7291666666666666,
+            "ci95_hi": 0.9166666666666666
+          },
+          "first_light_cr": {
+            "points": 45.0,
+            "games": 48,
+            "wins": 45,
+            "draws": 0,
+            "losses": 3,
+            "ci95_lo": 0.875,
+            "ci95_hi": 1.0
+          },
+          "royale_fish_b_v275": {
+            "points": 44.0,
+            "games": 48,
+            "wins": 44,
+            "draws": 0,
+            "losses": 4,
+            "ci95_lo": 0.8333333333333334,
+            "ci95_hi": 0.9791666666666666
+          },
+          "cr_bench_moonlight": {
+            "points": 48.0,
+            "games": 48,
+            "wins": 48,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "cr_bench_master_m169": {
+            "points": 48.0,
+            "games": 48,
+            "wins": 48,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "cr_rl_public_ppo_724m": {
+            "points": 37.0,
+            "games": 48,
+            "wins": 37,
+            "draws": 0,
+            "losses": 11,
+            "ci95_lo": 0.6453125000000001,
+            "ci95_hi": 0.8958333333333334
+          },
+          "kata_r3_102m_u2300": {
+            "points": 24.0,
+            "games": 48,
+            "wins": 24,
+            "draws": 0,
+            "losses": 24,
+            "ci95_lo": 0.3541666666666667,
+            "ci95_hi": 0.6458333333333334
+          },
+          "golemsmash_latest": {
+            "points": 24.0,
+            "games": 48,
+            "wins": 24,
+            "draws": 0,
+            "losses": 24,
+            "ci95_lo": 0.3541666666666667,
+            "ci95_hi": 0.6458333333333334
+          }
+        },
+        "behavior": {
+          "total_games": 384,
+          "valid_games": 384,
+          "faults": 0,
+          "timeouts": 0,
+          "plays_per_min": 9.673356231058191,
+          "first_play_tick": 188.42447916666666,
+          "zero_play_games": 0,
+          "mean_wall_ms": 37336.84153724774,
+          "max_step_ms": 1023.3814000093844,
+          "decisions": 321208,
+          "card_plays": 13391,
+          "abilities": 0,
+          "waits": 307817,
+          "play_rate": 0.0416894971482653,
+          "wait_rate": 0.9583105028517347,
+          "illegal": 0,
+          "wall_per_decision_ms": 44.635710039298935
+        },
+        "vs_reference": {
+          "n_clusters": 192,
+          "delta_points": 3.0,
+          "delta_pp": 0.78125,
+          "paired_se_pp": 0.44446980132224917,
+          "ci95_pp": [
+            0.0,
+            1.8229166666666667
+          ],
+          "p_two_sided": 0.25,
+          "clusters_better": 3,
+          "clusters_equal": 189,
+          "clusters_worse": 0,
+          "h2h_delta_points": {
+            "buttercup": 0.0,
+            "first_light_cr": 0.0,
+            "royale_fish_b_v275": 1.0,
+            "cr_bench_moonlight": 0.0,
+            "cr_bench_master_m169": 0.0,
+            "cr_rl_public_ppo_724m": 0.0,
+            "kata_r3_102m_u2300": 2.0,
+            "golemsmash_latest": 0.0
+          }
+        }
+      }
+    },
+    "gate_sharp": {
+      "actor_sha256": "ea8dae5fc4520d3130e81e57893834108c47a658b63554877bb5c1d41497ff6f",
+      "deployment": "z5gBM_wAAHAAUABkAAABkAAAAAADIAA",
+      "standard": {
+        "bt": {
+          "rating": 1987.200065458065,
+          "se": 51.699981420540205,
+          "ci95_lo": 1880.408924792741,
+          "ci95_hi": 2109.7511296473062,
+          "score": 109.0,
+          "games": 128
+        },
+        "h2h": {
+          "buttercup": {
+            "points": 16.0,
+            "games": 16,
+            "wins": 16,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "first_light_cr": {
+            "points": 16.0,
+            "games": 16,
+            "wins": 16,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "royale_fish_b_v275": {
+            "points": 15.0,
+            "games": 16,
+            "wins": 15,
+            "draws": 0,
+            "losses": 1,
+            "ci95_lo": 0.8125,
+            "ci95_hi": 1.0
+          },
+          "cr_bench_moonlight": {
+            "points": 14.0,
+            "games": 16,
+            "wins": 14,
+            "draws": 0,
+            "losses": 2,
+            "ci95_lo": 0.75,
+            "ci95_hi": 1.0
+          },
+          "cr_bench_master_m169": {
+            "points": 16.0,
+            "games": 16,
+            "wins": 16,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "cr_rl_public_ppo_724m": {
+            "points": 10.0,
+            "games": 16,
+            "wins": 10,
+            "draws": 0,
+            "losses": 6,
+            "ci95_lo": 0.375,
+            "ci95_hi": 0.8125
+          },
+          "kata_r3_102m_u2300": {
+            "points": 10.0,
+            "games": 16,
+            "wins": 10,
+            "draws": 0,
+            "losses": 6,
+            "ci95_lo": 0.3125,
+            "ci95_hi": 0.875
+          },
+          "golemsmash_latest": {
+            "points": 12.0,
+            "games": 16,
+            "wins": 12,
+            "draws": 0,
+            "losses": 4,
+            "ci95_lo": 0.5,
+            "ci95_hi": 0.9375
+          }
+        },
+        "behavior": {
+          "total_games": 128,
+          "valid_games": 128,
+          "faults": 0,
+          "timeouts": 0,
+          "plays_per_min": 9.609532373929268,
+          "first_play_tick": 192.6953125,
+          "zero_play_games": 0,
+          "mean_wall_ms": 37752.494318769095,
+          "max_step_ms": 854.5907999796327,
+          "decisions": 106919,
+          "card_plays": 4462,
+          "abilities": 0,
+          "waits": 102457,
+          "play_rate": 0.04173252649201732,
+          "wait_rate": 0.9582674735079827,
+          "illegal": 0,
+          "wall_per_decision_ms": 45.19607621472745
+        },
+        "vs_reference": {
+          "n_clusters": 64,
+          "delta_points": -2.0,
+          "delta_pp": -1.5625,
+          "paired_se_pp": 2.982229735689149,
+          "ci95_pp": [
+            -7.03125,
+            3.90625
+          ],
+          "p_two_sided": 0.8267822265625,
+          "clusters_better": 6,
+          "clusters_equal": 50,
+          "clusters_worse": 8,
+          "h2h_delta_points": {
+            "buttercup": 1.0,
+            "first_light_cr": 0.0,
+            "royale_fish_b_v275": 0.0,
+            "cr_bench_moonlight": -2.0,
+            "cr_bench_master_m169": 0.0,
+            "cr_rl_public_ppo_724m": -6.0,
+            "kata_r3_102m_u2300": 4.0,
+            "golemsmash_latest": 1.0
+          }
+        }
+      },
+      "holdout": {
+        "bt": {
+          "rating": 1987.9727326416082,
+          "se": 40.46417524410436,
+          "ci95_lo": 1920.4254983781773,
+          "ci95_hi": 2083.8712082671827,
+          "score": 218.0,
+          "games": 256
+        },
+        "h2h": {
+          "buttercup": {
+            "points": 32.0,
+            "games": 32,
+            "wins": 32,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "first_light_cr": {
+            "points": 29.0,
+            "games": 32,
+            "wins": 29,
+            "draws": 0,
+            "losses": 3,
+            "ci95_lo": 0.75,
+            "ci95_hi": 1.0
+          },
+          "royale_fish_b_v275": {
+            "points": 28.0,
+            "games": 32,
+            "wins": 28,
+            "draws": 0,
+            "losses": 4,
+            "ci95_lo": 0.75,
+            "ci95_hi": 0.96875
+          },
+          "cr_bench_moonlight": {
+            "points": 31.0,
+            "games": 32,
+            "wins": 31,
+            "draws": 0,
+            "losses": 1,
+            "ci95_lo": 0.90625,
+            "ci95_hi": 1.0
+          },
+          "cr_bench_master_m169": {
+            "points": 32.0,
+            "games": 32,
+            "wins": 32,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "cr_rl_public_ppo_724m": {
+            "points": 26.0,
+            "games": 32,
+            "wins": 26,
+            "draws": 0,
+            "losses": 6,
+            "ci95_lo": 0.65625,
+            "ci95_hi": 0.9375
+          },
+          "kata_r3_102m_u2300": {
+            "points": 22.0,
+            "games": 32,
+            "wins": 22,
+            "draws": 0,
+            "losses": 10,
+            "ci95_lo": 0.5625,
+            "ci95_hi": 0.8125
+          },
+          "golemsmash_latest": {
+            "points": 18.0,
+            "games": 32,
+            "wins": 18,
+            "draws": 0,
+            "losses": 14,
+            "ci95_lo": 0.40625,
+            "ci95_hi": 0.75
+          }
+        },
+        "behavior": {
+          "total_games": 256,
+          "valid_games": 256,
+          "faults": 0,
+          "timeouts": 0,
+          "plays_per_min": 9.54886920798593,
+          "first_play_tick": 193.45703125,
+          "zero_play_games": 0,
+          "mean_wall_ms": 39275.99378714854,
+          "max_step_ms": 836.530100001255,
+          "decisions": 215376,
+          "card_plays": 8858,
+          "abilities": 0,
+          "waits": 206518,
+          "play_rate": 0.04112807369437635,
+          "wait_rate": 0.9588719263056237,
+          "illegal": 0,
+          "wall_per_decision_ms": 46.68419141181016
+        },
+        "vs_reference": {
+          "n_clusters": 128,
+          "delta_points": 22.0,
+          "delta_pp": 8.59375,
+          "paired_se_pp": 2.4705294220065466,
+          "ci95_pp": [
+            3.90625,
+            13.28125
+          ],
+          "p_two_sided": 0.0014527264866046607,
+          "clusters_better": 29,
+          "clusters_equal": 91,
+          "clusters_worse": 8,
+          "h2h_delta_points": {
+            "buttercup": 7.0,
+            "first_light_cr": 0.0,
+            "royale_fish_b_v275": 0.0,
+            "cr_bench_moonlight": -1.0,
+            "cr_bench_master_m169": 0.0,
+            "cr_rl_public_ppo_724m": 5.0,
+            "kata_r3_102m_u2300": 6.0,
+            "golemsmash_latest": 5.0
+          }
+        }
+      },
+      "combined": {
+        "bt": {
+          "rating": 1991.9562156065638,
+          "se": 35.73938698234074,
+          "ci95_lo": 1923.2202116303463,
+          "ci95_hi": 2072.0957157741673,
+          "score": 327.0,
+          "games": 384
+        },
+        "h2h": {
+          "buttercup": {
+            "points": 48.0,
+            "games": 48,
+            "wins": 48,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "first_light_cr": {
+            "points": 45.0,
+            "games": 48,
+            "wins": 45,
+            "draws": 0,
+            "losses": 3,
+            "ci95_lo": 0.8333333333333334,
+            "ci95_hi": 1.0
+          },
+          "royale_fish_b_v275": {
+            "points": 43.0,
+            "games": 48,
+            "wins": 43,
+            "draws": 0,
+            "losses": 5,
+            "ci95_lo": 0.8125,
+            "ci95_hi": 0.9791666666666666
+          },
+          "cr_bench_moonlight": {
+            "points": 45.0,
+            "games": 48,
+            "wins": 45,
+            "draws": 0,
+            "losses": 3,
+            "ci95_lo": 0.875,
+            "ci95_hi": 1.0
+          },
+          "cr_bench_master_m169": {
+            "points": 48.0,
+            "games": 48,
+            "wins": 48,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "cr_rl_public_ppo_724m": {
+            "points": 36.0,
+            "games": 48,
+            "wins": 36,
+            "draws": 0,
+            "losses": 12,
+            "ci95_lo": 0.625,
+            "ci95_hi": 0.875
+          },
+          "kata_r3_102m_u2300": {
+            "points": 32.0,
+            "games": 48,
+            "wins": 32,
+            "draws": 0,
+            "losses": 16,
+            "ci95_lo": 0.5416666666666666,
+            "ci95_hi": 0.7916666666666666
+          },
+          "golemsmash_latest": {
+            "points": 30.0,
+            "games": 48,
+            "wins": 30,
+            "draws": 0,
+            "losses": 18,
+            "ci95_lo": 0.4791666666666667,
+            "ci95_hi": 0.7708333333333334
+          }
+        },
+        "behavior": {
+          "total_games": 384,
+          "valid_games": 384,
+          "faults": 0,
+          "timeouts": 0,
+          "plays_per_min": 9.569090263300376,
+          "first_play_tick": 193.203125,
+          "zero_play_games": 0,
+          "mean_wall_ms": 38768.16063102206,
+          "max_step_ms": 854.5907999796327,
+          "decisions": 322295,
+          "card_plays": 13320,
+          "abilities": 0,
+          "waits": 308975,
+          "play_rate": 0.04132859647217611,
+          "wait_rate": 0.9586714035278239,
+          "illegal": 0,
+          "wall_per_decision_ms": 46.19052012073557
+        },
+        "vs_reference": {
+          "n_clusters": 192,
+          "delta_points": 20.0,
+          "delta_pp": 5.208333333333334,
+          "paired_se_pp": 2.012788877907712,
+          "ci95_pp": [
+            1.3020833333333335,
+            9.114583333333332
+          ],
+          "p_two_sided": 0.01828209819344284,
+          "clusters_better": 35,
+          "clusters_equal": 141,
+          "clusters_worse": 16,
+          "h2h_delta_points": {
+            "buttercup": 8.0,
+            "first_light_cr": 0.0,
+            "royale_fish_b_v275": 0.0,
+            "cr_bench_moonlight": -3.0,
+            "cr_bench_master_m169": 0.0,
+            "cr_rl_public_ppo_724m": -1.0,
+            "kata_r3_102m_u2300": 10.0,
+            "golemsmash_latest": 6.0
+          }
+        }
+      }
+    },
+    "safe_crown": {
+      "actor_sha256": "e760a1b27939050d9f8b28eb78f2c7d26aaba54f01b89c394d271e8bc38eae9a",
+      "deployment": "pure",
+      "standard": {
+        "bt": {
+          "rating": 2028.8598620158791,
+          "se": 54.5824771047129,
+          "ci95_lo": 1923.227370012957,
+          "ci95_hi": 2145.38335046965,
+          "score": 112.0,
+          "games": 128
+        },
+        "h2h": {
+          "buttercup": {
+            "points": 16.0,
+            "games": 16,
+            "wins": 16,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "first_light_cr": {
+            "points": 15.0,
+            "games": 16,
+            "wins": 15,
+            "draws": 0,
+            "losses": 1,
+            "ci95_lo": 0.8125,
+            "ci95_hi": 1.0
+          },
+          "royale_fish_b_v275": {
+            "points": 16.0,
+            "games": 16,
+            "wins": 16,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "cr_bench_moonlight": {
+            "points": 16.0,
+            "games": 16,
+            "wins": 16,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "cr_bench_master_m169": {
+            "points": 16.0,
+            "games": 16,
+            "wins": 16,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "cr_rl_public_ppo_724m": {
+            "points": 14.0,
+            "games": 16,
+            "wins": 14,
+            "draws": 0,
+            "losses": 2,
+            "ci95_lo": 0.7484375000000001,
+            "ci95_hi": 1.0
+          },
+          "kata_r3_102m_u2300": {
+            "points": 10.0,
+            "games": 16,
+            "wins": 10,
+            "draws": 0,
+            "losses": 6,
+            "ci95_lo": 0.3125,
+            "ci95_hi": 0.875
+          },
+          "golemsmash_latest": {
+            "points": 9.0,
+            "games": 16,
+            "wins": 9,
+            "draws": 0,
+            "losses": 7,
+            "ci95_lo": 0.375,
+            "ci95_hi": 0.75
+          }
+        },
+        "behavior": {
+          "total_games": 128,
+          "valid_games": 128,
+          "faults": 0,
+          "timeouts": 0,
+          "plays_per_min": 9.553525370908167,
+          "first_play_tick": 192.109375,
+          "zero_play_games": 0,
+          "mean_wall_ms": 37261.17575470585,
+          "max_step_ms": 789.6212000050582,
+          "decisions": 105535,
+          "card_plays": 4346,
+          "abilities": 0,
+          "waits": 101189,
+          "play_rate": 0.041180650968872884,
+          "wait_rate": 0.9588193490311271,
+          "illegal": 0,
+          "wall_per_decision_ms": 45.19287910742739
+        },
+        "vs_reference": {
+          "n_clusters": 64,
+          "delta_points": 1.0,
+          "delta_pp": 0.78125,
+          "paired_se_pp": 3.6999072442524055,
+          "ci95_pp": [
+            -6.25,
+            7.8125
+          ],
+          "p_two_sided": 1.0,
+          "clusters_better": 7,
+          "clusters_equal": 50,
+          "clusters_worse": 7,
+          "h2h_delta_points": {
+            "buttercup": 1.0,
+            "first_light_cr": -1.0,
+            "royale_fish_b_v275": 1.0,
+            "cr_bench_moonlight": 0.0,
+            "cr_bench_master_m169": 0.0,
+            "cr_rl_public_ppo_724m": -2.0,
+            "kata_r3_102m_u2300": 4.0,
+            "golemsmash_latest": -2.0
+          }
+        }
+      },
+      "holdout": {
+        "bt": {
+          "rating": 1920.4503478070446,
+          "se": 37.82230894232282,
+          "ci95_lo": 1861.396854057768,
+          "ci95_hi": 1991.0264210829062,
+          "score": 204.0,
+          "games": 256
+        },
+        "h2h": {
+          "buttercup": {
+            "points": 30.0,
+            "games": 32,
+            "wins": 30,
+            "draws": 0,
+            "losses": 2,
+            "ci95_lo": 0.84375,
+            "ci95_hi": 1.0
+          },
+          "first_light_cr": {
+            "points": 30.0,
+            "games": 32,
+            "wins": 30,
+            "draws": 0,
+            "losses": 2,
+            "ci95_lo": 0.84375,
+            "ci95_hi": 1.0
+          },
+          "royale_fish_b_v275": {
+            "points": 28.0,
+            "games": 32,
+            "wins": 28,
+            "draws": 0,
+            "losses": 4,
+            "ci95_lo": 0.78046875,
+            "ci95_hi": 0.96875
+          },
+          "cr_bench_moonlight": {
+            "points": 31.0,
+            "games": 32,
+            "wins": 31,
+            "draws": 0,
+            "losses": 1,
+            "ci95_lo": 0.90625,
+            "ci95_hi": 1.0
+          },
+          "cr_bench_master_m169": {
+            "points": 32.0,
+            "games": 32,
+            "wins": 32,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "cr_rl_public_ppo_724m": {
+            "points": 24.0,
+            "games": 32,
+            "wins": 24,
+            "draws": 0,
+            "losses": 8,
+            "ci95_lo": 0.53125,
+            "ci95_hi": 0.9375
+          },
+          "kata_r3_102m_u2300": {
+            "points": 17.0,
+            "games": 32,
+            "wins": 17,
+            "draws": 0,
+            "losses": 15,
+            "ci95_lo": 0.34375,
+            "ci95_hi": 0.71875
+          },
+          "golemsmash_latest": {
+            "points": 12.0,
+            "games": 32,
+            "wins": 12,
+            "draws": 0,
+            "losses": 20,
+            "ci95_lo": 0.25,
+            "ci95_hi": 0.5007812499999957
+          }
+        },
+        "behavior": {
+          "total_games": 256,
+          "valid_games": 256,
+          "faults": 0,
+          "timeouts": 0,
+          "plays_per_min": 9.51380626859854,
+          "first_play_tick": 193.5546875,
+          "zero_play_games": 0,
+          "mean_wall_ms": 37413.62202927985,
+          "max_step_ms": 852.3015999817289,
+          "decisions": 211241,
+          "card_plays": 8660,
+          "abilities": 0,
+          "waits": 202581,
+          "play_rate": 0.040995829408116795,
+          "wait_rate": 0.9590041705918833,
+          "illegal": 0,
+          "wall_per_decision_ms": 45.34104288227968
+        },
+        "vs_reference": {
+          "n_clusters": 128,
+          "delta_points": 8.0,
+          "delta_pp": 3.125,
+          "paired_se_pp": 2.7250585333927537,
+          "ci95_pp": [
+            -1.953125,
+            8.203125
+          ],
+          "p_two_sided": 0.31277598983342614,
+          "clusters_better": 26,
+          "clusters_equal": 83,
+          "clusters_worse": 19,
+          "h2h_delta_points": {
+            "buttercup": 5.0,
+            "first_light_cr": 1.0,
+            "royale_fish_b_v275": 0.0,
+            "cr_bench_moonlight": -1.0,
+            "cr_bench_master_m169": 0.0,
+            "cr_rl_public_ppo_724m": 3.0,
+            "kata_r3_102m_u2300": 1.0,
+            "golemsmash_latest": -1.0
+          }
+        }
+      },
+      "combined": {
+        "bt": {
+          "rating": 1960.8991725723229,
+          "se": 34.82691894101691,
+          "ci95_lo": 1890.448426903035,
+          "ci95_hi": 2035.7886484821297,
+          "score": 316.0,
+          "games": 384
+        },
+        "h2h": {
+          "buttercup": {
+            "points": 46.0,
+            "games": 48,
+            "wins": 46,
+            "draws": 0,
+            "losses": 2,
+            "ci95_lo": 0.8958333333333334,
+            "ci95_hi": 1.0
+          },
+          "first_light_cr": {
+            "points": 45.0,
+            "games": 48,
+            "wins": 45,
+            "draws": 0,
+            "losses": 3,
+            "ci95_lo": 0.875,
+            "ci95_hi": 1.0
+          },
+          "royale_fish_b_v275": {
+            "points": 44.0,
+            "games": 48,
+            "wins": 44,
+            "draws": 0,
+            "losses": 4,
+            "ci95_lo": 0.8333333333333334,
+            "ci95_hi": 0.9791666666666666
+          },
+          "cr_bench_moonlight": {
+            "points": 47.0,
+            "games": 48,
+            "wins": 47,
+            "draws": 0,
+            "losses": 1,
+            "ci95_lo": 0.9375,
+            "ci95_hi": 1.0
+          },
+          "cr_bench_master_m169": {
+            "points": 48.0,
+            "games": 48,
+            "wins": 48,
+            "draws": 0,
+            "losses": 0,
+            "ci95_lo": 1.0,
+            "ci95_hi": 1.0
+          },
+          "cr_rl_public_ppo_724m": {
+            "points": 38.0,
+            "games": 48,
+            "wins": 38,
+            "draws": 0,
+            "losses": 10,
+            "ci95_lo": 0.6458333333333334,
+            "ci95_hi": 0.9166666666666666
+          },
+          "kata_r3_102m_u2300": {
+            "points": 27.0,
+            "games": 48,
+            "wins": 27,
+            "draws": 0,
+            "losses": 21,
+            "ci95_lo": 0.3958333333333333,
+            "ci95_hi": 0.7291666666666666
+          },
+          "golemsmash_latest": {
+            "points": 21.0,
+            "games": 48,
+            "wins": 21,
+            "draws": 0,
+            "losses": 27,
+            "ci95_lo": 0.3125,
+            "ci95_hi": 0.5625
+          }
+        },
+        "behavior": {
+          "total_games": 384,
+          "valid_games": 384,
+          "faults": 0,
+          "timeouts": 0,
+          "plays_per_min": 9.527045969368414,
+          "first_play_tick": 193.07291666666666,
+          "zero_play_games": 0,
+          "mean_wall_ms": 37362.80660442185,
+          "max_step_ms": 852.3015999817289,
+          "decisions": 316776,
+          "card_plays": 13006,
+          "abilities": 0,
+          "waits": 303770,
+          "play_rate": 0.041057403338636764,
+          "wait_rate": 0.9589425966613633,
+          "illegal": 0,
+          "wall_per_decision_ms": 45.29168161760358
+        },
+        "vs_reference": {
+          "n_clusters": 192,
+          "delta_points": 9.0,
+          "delta_pp": 2.34375,
+          "paired_se_pp": 2.1929656958503316,
+          "ci95_pp": [
+            -1.8229166666666667,
+            6.510416666666667
+          ],
+          "p_two_sided": 0.34331615677593585,
+          "clusters_better": 33,
+          "clusters_equal": 133,
+          "clusters_worse": 26,
+          "h2h_delta_points": {
+            "buttercup": 6.0,
+            "first_light_cr": 0.0,
+            "royale_fish_b_v275": 1.0,
+            "cr_bench_moonlight": -1.0,
+            "cr_bench_master_m169": 0.0,
+            "cr_rl_public_ppo_724m": 1.0,
+            "kata_r3_102m_u2300": 5.0,
+            "golemsmash_latest": -3.0
+          }
+        }
+      }
+    }
+  }
+}

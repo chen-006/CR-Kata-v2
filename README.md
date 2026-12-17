@@ -5,10 +5,17 @@ A deterministic C++17 battle simulator with a public-information 16-channel Effe
 JAX training suite for Cloud TPU v5e-4, and dependency-light PyTorch inference.
 
 [中文文档](README_CN.md) · [Architecture & training](docs/ARCHITECTURE_AND_TRAINING.md) ·
-[Observer ABI (Schema 4.2)](docs/OBSERVER_ABI_4.md) · [Release v1.1.0](https://github.com/chen-006/CR-Kata-v2/releases/tag/v1.1.0)
+[Observer ABI (Schema 4.2)](docs/OBSERVER_ABI_4.md) · [Release v1.2.0](https://github.com/chen-006/CR-Kata-v2/releases/tag/v1.2.0) ·
+[v1.1.0 training state](https://github.com/chen-006/CR-Kata-v2/releases/tag/v1.1.0)
 
 ## Highlights
 
+* **v1.2.0: 512-game verified champion `gate_sharp`, BT 1989.96.** An FP64 checkpoint soup of
+  eight exports of the run plus a calibrated public-information sampler (one forward pass per
+  decision, 199-line `runtime/apex18m_decision.py`): 437/512 (85.35 %), +83.74 BT over the same
+  weights with the release sampler (paired test p = 0.00097), and a net win against every one of
+  the 8 opponents over 64 games each. A pure drop-in network `safe_crown` (`best_actor.npz`) is
+  released as well.
 * **Trained from scratch, terminal reward only.** +1 / −1 at the end of the game, no reward
   shaping, no human replays and no imitation. Paired games with side swap against a self-play
   league.
@@ -24,28 +31,63 @@ JAX training suite for Cloud TPU v5e-4, and dependency-light PyTorch inference.
   public-information value head, the 6.96 M-parameter critic and the exact AdamW/PPG moments. Use
   the value head at inference, continue training from BT 1975.45, or train exploiters against it.
 
-## Results (Wave-3, 128 games)
+## Results
 
-8 fixed opponents × 16 paired games each, pure network (no search), temperature
-`STANDARD = (1.0, 0.5, 0.5)`. 0 faults, 0 timeouts, 0 illegal actions.
+Wave-3 panel: 8 fixed opponents, paired games with side swap, card and king level 11, no search.
+Every game was checked for 0 faults, 0 timeouts and 0 illegal actions. BT is Bradley–Terry with
+Everlight (`first_light_cr`) fixed at 1500, fitted together with the same 1,760-game calibration;
+the 95 % interval is a 200-sample bootstrap over side-swap clusters.
 
-| checkpoint | Bradley–Terry | 95 % CI | W–D–L | score |
-|---|---:|---|---:|---:|
-| **u = 8100** (released) | **1975.45** | 1871.5 – 2073.6 | 108–0–20 | **84.4 %** |
-| u = 8700 | 1943.88 | 1865.4 – 2057.4 | 105–0–23 | 82.0 % |
+The panel has three slices: the **standard** 128 games (clusters 0–7, the slice earlier versions
+reported and the one used during development), an independent **hold-out** of 256 games (clusters
+8–23) and a further 128 games drawn **after** the candidates were frozen. In the **strict unseen-deck**
+256 games neither side's deck appears in the standard slice. Each row is a separate fit; rows
+overlap and must not be added or averaged.
 
-`u = 8100` beats every opponent head to head:
+| policy | games | score | BT | SE | 95 % CI |
+|---|---|---:|---:|---:|---|
+| **`gate_sharp`** (recommended) | all 512 | **437/512 · 85.35 %** | **1989.96** | 32.75 | 1923.4 – 2054.2 |
+| `gate_sharp` | strict unseen decks 256 | 222/256 · 86.72 % | 2015.49 | 41.64 | 1935.4 – 2115.0 |
+| `gate_sharp` | standard + hold-out 384 | 327/384 · 85.16 % | 1991.96 | 35.74 | 1923.2 – 2072.1 |
+| `safe_crown` (pure network) | standard + hold-out 384 | 316/384 · 82.29 % | 1960.90 | 34.83 | 1890.4 – 2035.8 |
+| `safe_crown` | standard 128 | 112/128 · 87.50 % | 2028.86 | 54.58 | 1923.2 – 2145.4 |
+| eight-export soup, release sampler | all 512 | 404/512 · 78.91 % | 1906.22 | 30.27 | 1848.9 – 1968.6 |
+| eight-export soup, release sampler | standard 128 | 111/128 · 86.72 % | 2017.93 | 53.66 | 1921.5 – 2145.2 |
+| `u = 8100` (v1.1.0) | standard 128 | 108/128 · 84.38 % | 1975.45 | 51.05 | 1871.5 – 2073.6 |
+
+`gate_sharp` over all 512 games (W–L, no draws):
 
 | opponent | W–L | opponent | W–L |
 |---|---:|---|---:|
-| buttercup | 14–2 | first_light_cr | 16–0 |
-| royale_fish_b_v275 | 15–1 | cr_bench_moonlight | 16–0 |
-| cr_bench_master_m169 | 16–0 | cr_rl_public_ppo_724m | 11–5 |
-| kata_r3_102m_u2300 | 10–6 | golemsmash_latest | 10–6 |
+| cr_bench_master_m169 | 64–0 | buttercup | 62–2 |
+| first_light_cr | 60–4 | cr_bench_moonlight | 59–5 |
+| royale_fish_b_v275 | 57–7 | cr_rl_public_ppo_724m | 50–14 |
+| kata_r3_102m_u2300 | 44–20 | golemsmash_latest | 41–23 |
 
-The full record (per-opponent crowns, activity, hashes) is in
-[weights/RESULTS_u8100.json](weights/RESULTS_u8100.json). Opponent bots are not part of this
-repository.
+**Paired gains on the same games** against the eight-export soup with the release sampler (same
+weights as `enhanced_actor.npz`):
+
+| policy | games | net points | gain, 95 % paired CI | two-sided p | BT difference |
+|---|---|---:|---|---:|---:|
+| `gate_sharp` | all 512 | +33 | +6.45 pp [+2.93, +9.96] | 0.00097 | **+83.74** |
+| `gate_sharp` | hold-out 256 | +22 | +8.59 pp [+3.91, +13.28] | 0.0015 | +116.32 |
+| `gate_sharp` | strict unseen decks 256 | +20 | +7.81 pp [+3.12, +12.50] | 0.0033 | +111.72 |
+| `safe_crown` | standard + hold-out 384 | +9 | +2.34 pp [−1.82, +6.51] | 0.34 | +40.52 (not significant) |
+
+Read these numbers with their limits:
+
+* `gate_sharp` loses 2 points to the plain soup on the standard 128 games and gains on all fresh
+  games, so its gain is not an artefact of the development slice. `safe_crown` is the best pure
+  network of this round on the panel, but its improvement over the soup is within noise, and it
+  scores 21–27 against `golemsmash_latest` over 384 games.
+* The standard 128 games flatter every policy: the soup's 2017.93 there becomes 1871.65 on the
+  256-game hold-out. Compare models on the same games, not across slices.
+* This is an offline, fixed, level-11 panel. Other decks, online time limits and stronger opponents
+  can change the result. Timed opponents (e.g. the Master bot) can play differently on re-runs.
+
+Per-game, per-cluster and paired records are in [weights/evidence/](weights/evidence/); the
+`u = 8100` record is [weights/RESULTS_u8100.json](weights/RESULTS_u8100.json). Opponent bots are
+not part of this repository.
 
 ## Repository layout
 
@@ -54,10 +96,10 @@ sim/        C++17 simulator, C ABI, Schema 4.2 observer, EffectOracle, build scr
             zero-copy Python VecEnv (crsim_vecenv_v2.py), game tables (CRTB)
 train_v2/   frozen schema and shared contracts used by sim/ and train_cr/
 train_cr/   JAX self-play trainer: model, critic, PPO/PPG, GAE, league, collector, checkpoints
-runtime/    standalone PyTorch actor + single-battle binding (no JAX needed)
-weights/    manifest and evaluation record; binaries come from the release
+runtime/    standalone PyTorch actor, gate_sharp public sampler, single-battle binding (no JAX)
+weights/    manifests, decision.json and evaluation records; binaries come from the release
 ops/        Cloud TPU v5e-4 launcher (all cloud identifiers are parameters)
-scripts/    CPU launcher for tests and smoke runs, static isolation audit
+scripts/    CPU launcher, static isolation audit, FP64 checkpoint soup (make_soup.py)
 docs/       architecture, observer ABI, interface contract
 ```
 
@@ -79,41 +121,59 @@ sh sim/build_capi_v2_linux.sh
 
 Or download the prebuilt `libcrsim_v2.dll` from the release into `sim/build/`.
 
-**2. Get the weights** (about 76 MiB; add `-p aux_heads_u008100.npz`, 689 KiB, for the value head):
+**2. Get the weights** (v1.2.0, about 151 MiB for both networks):
 
 ```sh
-gh release download v1.1.0 -R chen-006/CR-Kata-v2 -D weights \
-   -p actor_u008100.npz -p static_tab_v4.npy -p card_desc_v4.npy
+gh release download v1.2.0 -R chen-006/CR-Kata-v2 -D weights \
+   -p enhanced_actor.npz -p best_actor.npz -p static_tab_v4.npy -p card_desc_v4.npy
 # or
-for f in actor_u008100.npz static_tab_v4.npy card_desc_v4.npy; do
-  curl -fL -o weights/$f https://github.com/chen-006/CR-Kata-v2/releases/download/v1.1.0/$f
+for f in enhanced_actor.npz best_actor.npz static_tab_v4.npy card_desc_v4.npy; do
+  curl -fL -o weights/$f https://github.com/chen-006/CR-Kata-v2/releases/download/v1.2.0/$f
 done
 ```
+
+The JSON manifests and `weights/decision.json` are already in the repository. The v1.1.0
+`actor_u008100.npz` and its value head still come from
+[v1.1.0](https://github.com/chen-006/CR-Kata-v2/releases/tag/v1.1.0) (see
+[Public value head](#public-value-head)). Everything at once, engine included, is in
+`CR-Kata-v2_Apex18M_v1.2.0_BT1990_EvalKit.zip`.
 
 **3. Verify.**
 
 ```sh
-python -I -B runtime/apex18m_torch.py --self-test --device cpu   # hashes + one forward pass
-python -I -B runtime/crsim_v4_min.py --verify --device cpu       # 600-tick battle + 0-bit leakage check
+python -I -B runtime/apex18m_torch.py --self-test --device cpu --actor weights/enhanced_actor.npz
+python -I -B runtime/crsim_v4_min.py --verify --device cpu --decision weights/decision.json  # gate_sharp
+python -I -B runtime/crsim_v4_min.py --verify --device cpu --actor weights/best_actor.npz    # safe_crown
 ```
 
-With `weights/aux_heads_u008100.npz` present, `--verify` also prints the public value during the
-game and checks that the value logits are bit-identical under the private-state perturbation.
+`--verify` plays 600 ticks (Hog vs. Log Bait), perturbs every private field of the opponent on a
+cloned battle for each seat and requires the packet, the EffectOracle and the policy logits to be
+bit-identical; with `--decision` the gate_sharp action must be identical as well. It refuses a
+`decision.json` paired with any actor other than the one it pins. Without `--actor` and
+`--decision` it checks `actor_u008100.npz` exactly as in v1.1.0.
 
-**4. Play one seat.** From the repository root:
+**4. Play one seat with `gate_sharp`.** From the repository root:
 
 ```python
-from runtime.crsim_v4_min import ACTOR, HOG, BAIT, CrSimV4Engine, CrSimV4Battle
+import json
+from runtime.crsim_v4_min import HOG, BAIT, CrSimV4Engine, CrSimV4Battle
 from runtime.apex18m_torch import Apex18MActor, init_seat_rng
-bot, rng = Apex18MActor(ACTOR, device="cpu"), init_seat_rng(8100, 0)
-with CrSimV4Engine(ACTOR) as e, CrSimV4Battle(e) as b:
+from runtime.apex18m_decision import Settings, sample_action
+meta = json.load(open("weights/decision.json"))
+actor = "weights/" + meta["actor"]                       # enhanced_actor.npz, never best_actor.npz
+bot, policy, rng = Apex18MActor(actor, device="cpu"), Settings(**meta["settings"]), init_seat_rng(8100, 0)
+with CrSimV4Engine(actor) as e, CrSimV4Battle(e) as b:
     b.init_paired_deck(8100, e.deck_from_names(HOG), e.deck_from_names(BAIT))
     packed, oracle, fault = b.extract_obs_v4_public(0)
     if fault: raise RuntimeError(fault)
-    slot, tile, rng = bot.sample_action(packed, oracle, rng_state=rng)
+    slot, tile, rng = sample_action(bot, packed, oracle, rng, policy)
     if not b.submit_action(0, slot, tile)[0]: raise RuntimeError("action refused")
     b.step(5)
 ```
+
+For the pure network use `bot = Apex18MActor("weights/best_actor.npz")` and
+`slot, tile, rng = bot.sample_action(packed, oracle, rng_state=rng)` (release temperatures
+`STANDARD = (1.0, 0.5, 0.5)`).
 
 * Seats are 0 (blue) and 1 (red). Initialise the RNG once per seat per game and pass back the
   returned `rng`. Each decision: extract both observations, submit both actions, step 5 ticks
@@ -123,14 +183,40 @@ with CrSimV4Engine(ACTOR) as e, CrSimV4Battle(e) as b:
 * Decks are 8 distinct base card names spelled as in
   [`runtime/card_vocab_v4.json`](runtime/card_vocab_v4.json). Default card and king level 11.
 * Inputs are `uint32[3712]` and `uint32[4, 576, 4]`; always check `fault`. Never give the policy
-  the battle handle or the opponent's observation.
+  the battle handle or the opponent's observation. `sample_action` of `apex18m_decision.py`
+  rejects any packet with private fields filled or a different ghost configuration.
+
+## How gate_sharp decides
+
+`runtime/apex18m_decision.py` needs only NumPy and PyTorch and reads nothing but the seat's public
+packet, the public EffectOracle and the actor's logits. Per decision:
+
+1. **Play or wait.** With `L` the log-sum-exp of the legal non-wait logits minus the WAIT logit and
+   `m` the own elixir, the log-odds of playing become `2.3 · (L + 1.8) − 1.8 + clip((m − 9.2) / 0.7, 0, 1)`:
+   confident moments get sharper, hesitant ones get quieter, a nearly full elixir bar pushes play.
+2. **Which card, where.** Conditional card temperature 0.28, placement temperature 0.20 for troops
+   and buildings and 0.25 for spells. The network still sets every ordering.
+3. **Public spell finish.** Near the end of regulation, in overtime, or against the king tower, a
+   spell whose EffectOracle crown-damage prediction covers the target tower's remaining HP (also
+   counting damage already in flight and two affordable spells in overtime) is cast directly.
+   The prediction is quantised to 500/32 HP, so it is a forecast, not a guaranteed kill.
+
+All of this is the `Settings` in [`weights/decision.json`](weights/decision.json) (canonical code
+`z5gBM_wAAHAAUABkAAABkAAAAAADIAA`). Each seat keeps its own SplitMix64 stream that advances once
+per decision. Mean time per decision with a legal play: 9.71 ms on an RTX 4060 Laptop GPU.
 
 ## Public value head
 
 The actor was trained with an auxiliary value head on its own trunk. It reads exactly the same
-public packet as the policy, so it is a fair real-time estimate of who is winning. Explained
-variance on training batches at `u = 8100`: `actor_val_ev ≈ 0.87` (mean over u = 8051–8100; the
-two-seat training critic reaches ≈ 0.95).
+public packet as the policy, so it is a fair real-time estimate of who is winning. It belongs to the
+v1.1.0 actor `u = 8100` (BT 1975.45) and is not part of `enhanced_actor.npz` or `best_actor.npz`:
+
+```sh
+gh release download v1.1.0 -R chen-006/CR-Kata-v2 -D weights -p actor_u008100.npz -p aux_heads_u008100.npz
+```
+
+Explained variance on training batches at `u = 8100`: `actor_val_ev ≈ 0.87` (mean over
+u = 8051–8100; the two-seat training critic reaches ≈ 0.95).
 
 ```python
 from runtime.apex18m_torch import Apex18MActor
@@ -252,30 +338,52 @@ python ops/tpu_launch.py start --run-id exploit_u8100 -- \
 `--exploiter-from-ckpt`; `--init-opt`, `--init-reset-clock` and `--exploiter-from-bundle` require
 `--init-from`.
 
+### Checkpoint soup
+
+`scripts/make_soup.py` averages compatible `cr_clean_7way_v1` actors in FP64 (optionally
+weighted) and exports a verified actor with `train_cr.export.export_actor`. Averaging the eight
+exports `u = 7500, 8100, 8400, 8700, 9000, 9600, 9900, 10144` of the released run with equal
+weights reproduces `enhanced_actor.npz` byte for byte (`npz_sha256 481a3f3a…6adfb64`):
+
+```sh
+python -I -B scripts/make_soup.py --out runs/soup/actor_soup.npz --update 99002 \
+    actor_u007500.npz actor_u008100.npz actor_u008400.npz actor_u008700.npz \
+    actor_u009000.npz actor_u009600.npz actor_u009900.npz actor_u010144.npz
+```
+
+Only `actor_u008100` of these exports is published. Averaging only makes sense for checkpoints of
+one run. Details in [docs/ARCHITECTURE_AND_TRAINING.md](docs/ARCHITECTURE_AND_TRAINING.md#9-v120-checkpoint-soup-and-public-decision-calibration).
+
 ## Fairness and leakage
 
 * The actor sees only its own seat's public packet and the public EffectOracle. Opponent hand,
   queue, elixir, RNG and pending commands are excluded by construction.
 * `runtime/crsim_v4_min.py --verify` perturbs every private opponent field on cloned battles
-  and asserts that both outputs are bit-identical, and so are the public value-head logits.
+  and asserts that both outputs are bit-identical, and so are the policy logits, the public
+  value-head logits and, with `--decision`, the gate_sharp action.
+* `gate_sharp` adds no search and no opponent model: one forward pass and public arithmetic per
+  decision. The v1.2.0 evaluation additionally checked 112 sampled states per policy on both
+  seats (0 differing packet bits, logit bits and actions; `weights/evidence/privacy_latency.json`).
 * `scripts/isolation_audit.py` statically checks that the trainer imports nothing but the
   standard library, NumPy, JAX and this repository.
 
-## Release assets (v1.1.0)
+## Release assets (v1.2.0)
 
 | file | size | purpose |
 |---|---:|---|
-| `actor_u008100.npz` / `.json` | 75.3 MiB | inference actor and manifest (pinned SHA-256s) |
+| `enhanced_actor.npz` / `.json` | 75.3 MiB | `gate_sharp` network: FP64 soup of 8 exports (u = 7500 … 10144) |
+| `decision.json` | 436 B | `gate_sharp` sampler settings, bound to `enhanced_actor.npz` by SHA-256 |
+| `best_actor.npz` / `.json` | 75.3 MiB | `safe_crown` pure network for the unmodified release sampler |
 | `static_tab_v4.npy`, `card_desc_v4.npy` | 561 KiB | static card and entity tables for the actor |
-| `aux_heads_u008100.npz` / `.json` | 689 KiB | public value head (+ belief and spatial heads), bound to the actor |
-| `train_bundle_u008100.npz` / `.json` | 102.5 MiB | all trainable weights at u = 8100: actor + aux heads + critic |
-| `train_opt_u008100.npz` / `.json` | 354.8 MiB | exact AdamW/PPG optimizer state at u = 8100 |
-| `libcrsim_v2.dll` | 5.1 MiB | prebuilt Windows engine (built from this tree) |
-| `CR-Kata-v2_Apex18M_u8100_BT1975_EvalKit.zip` | 71.8 MiB | self-contained evaluation kit (engine, runtime, weights, docs) |
+| `libcrsim_v2.dll` | 5.1 MiB | prebuilt Windows engine (built from this tree, same as v1.1.0) |
+| `CR-Kata-v2_Apex18M_v1.2.0_BT1990_EvalKit.zip` | 141.2 MiB | self-contained evaluation kit (engine, runtime, both networks, evidence, docs) |
 | `SHA256SUMS.txt` | 1 KB | SHA-256 of every asset above |
 
-Formats and digests: [weights/README.md](weights/README.md). v1.0.0 assets are unchanged and still
-available.
+The resumable `u = 8100` training state and its public value head stay in
+[v1.1.0](https://github.com/chen-006/CR-Kata-v2/releases/tag/v1.1.0) (`actor_u008100`,
+`aux_heads_u008100`, `train_bundle_u008100`, `train_opt_u008100`). The value head is bound to
+`actor_u008100.npz` only; do not pair it with `enhanced_actor.npz` or `best_actor.npz`.
+Formats and digests: [weights/README.md](weights/README.md). v1.0.0 and v1.1.0 assets are unchanged.
 
 ## License and acknowledgements
 

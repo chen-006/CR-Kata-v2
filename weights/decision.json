@@ -1,0 +1,19 @@
+{
+  "actor": "enhanced_actor.npz",
+  "settings": {
+    "g": 2.3,
+    "p": -1.8,
+    "b": 0.0,
+    "o": 0.28,
+    "t": 0.2,
+    "s": 0.25,
+    "f": 0.0,
+    "u": 1.0,
+    "q": 0.0,
+    "rank": 0.0,
+    "finish": 2.0
+  },
+  "mode": "z5gBM_wAAHAAUABkAAABkAAAAAADIAA",
+  "npz_sha256": "481a3f3a082368352cbbbbb829aeac351ab31f3057e95e0b6b1c6e5506adfb64",
+  "actor_sha256": "ea8dae5fc4520d3130e81e57893834108c47a658b63554877bb5c1d41497ff6f"
+}
