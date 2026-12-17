@@ -4,3 +4,6 @@
 *.npz binary
 *.npy binary
 *.dll binary
+bt512/PACKAGE_SHA256SUMS.txt -text
+bt512/adapter.py -text
+bt512/example_bot.py -text

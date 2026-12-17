@@ -6,7 +6,8 @@ JAX training suite for Cloud TPU v5e-4, and dependency-light PyTorch inference.
 
 [中文文档](README_CN.md) · [Architecture & training](docs/ARCHITECTURE_AND_TRAINING.md) ·
 [Observer ABI (Schema 4.2)](docs/OBSERVER_ABI_4.md) · [Release v1.2.0](https://github.com/chen-006/CR-Kata-v2/releases/tag/v1.2.0) ·
-[v1.1.0 training state](https://github.com/chen-006/CR-Kata-v2/releases/tag/v1.1.0)
+[v1.1.0 training state](https://github.com/chen-006/CR-Kata-v2/releases/tag/v1.1.0) ·
+[CR-BT512 benchmark](bt512/README.md)
 
 ## Highlights
 
@@ -101,6 +102,7 @@ weights/    manifests, decision.json and evaluation records; binaries come from 
 ops/        Cloud TPU v5e-4 launcher (all cloud identifiers are parameters)
 scripts/    CPU launcher, static isolation audit, FP64 checkpoint soup (make_soup.py)
 docs/       architecture, observer ABI, interface contract
+bt512/      CR-BT512 benchmark: guide, fetch script, checksums, third-party notices
 ```
 
 ## Quick start (inference)
@@ -367,6 +369,15 @@ one run. Details in [docs/ARCHITECTURE_AND_TRAINING.md](docs/ARCHITECTURE_AND_TR
 * `scripts/isolation_audit.py` statically checks that the trainer imports nothing but the
   standard library, NumPy, JAX and this repository.
 
+## Benchmark your own bot: CR-BT512 Wave-3 v1
+
+The 512-game evaluation behind the v1.2.0 result is published as a frozen, self-contained
+package (engine, eight examiners, 1,760-game calibration pool, raw logs; 993 MiB) in release
+[`bt512-wave3-v1`](https://github.com/chen-006/CR-Kata-v2/releases/tag/bt512-wave3-v1).
+`benchmark.py check` re-scores the archived games on CPU in seconds (BT512 1989.96, 437/512);
+`replay --bot my_bot.py` plays all 512 games for any Python bot. Setup, bot interface, fixed rules,
+checksums and third-party licenses (including **Buttercup by B)**): [bt512/README.md](bt512/README.md).
+
 ## Release assets (v1.2.0)
 
 | file | size | purpose |
@@ -390,6 +401,8 @@ Formats and digests: [weights/README.md](weights/README.md). v1.0.0 and v1.1.0 a
 * Code is released under the [MIT License](LICENSE), except the simulator in `sim/`, which is a
   port of crforge and stays under the Apache License 2.0
   (see [sim/NOTICE](sim/NOTICE) and [sim/LICENSE-APACHE-2.0](sim/LICENSE-APACHE-2.0)).
+* The CR-BT512 package redistributes third-party examiner bots under their own licenses, listed in
+  [bt512/THIRD_PARTY_NOTICES.md](bt512/THIRD_PARTY_NOTICES.md). It uses **Buttercup by B)** as an examiner.
 * Thanks to [voonhous/crforge](https://github.com/voonhous/crforge) for the reference simulator.
 
 **Disclaimer.** Clash Royale is a game created and published by Supercell Oy. "Clash Royale",

@@ -5,7 +5,8 @@
 
 [English](README.md) · [架构与训练](docs/ARCHITECTURE_AND_TRAINING.md) ·
 [观测 ABI（Schema 4.2）](docs/OBSERVER_ABI_4.md) · [Release v1.2.0](https://github.com/chen-006/CR-Kata-v2/releases/tag/v1.2.0) ·
-[v1.1.0 训练状态](https://github.com/chen-006/CR-Kata-v2/releases/tag/v1.1.0)
+[v1.1.0 训练状态](https://github.com/chen-006/CR-Kata-v2/releases/tag/v1.1.0) ·
+[CR-BT512 统一评测](bt512/README_CN.md)
 
 ## 亮点
 
@@ -72,6 +73,7 @@ weights/    权重清单、decision.json 和评测记录；二进制从 Release 
 ops/        Cloud TPU v5e-4 启动器（云端标识全部是参数）
 scripts/    CPU 测试与冒烟启动器、静态隔离审计、FP64 权重平均（make_soup.py）
 docs/       架构说明、观测 ABI、接口契约
+bt512/      CR-BT512 统一评测：说明、下载脚本、校验值、第三方声明
 ```
 
 ## 快速上手（推理）
@@ -275,6 +277,10 @@ python -I -B scripts/make_soup.py --out runs/soup/actor_soup.npz --update 99002 
 * `gate_sharp` 不搜索、不建对手模型：每次决策一次前向加公开信息上的算术。v1.2.0 评测另对每个策略在两席抽了 112 个局面做同样的检查，观测包、logits、动作的差异都是 0（`weights/evidence/privacy_latency.json`）。
 * `scripts/isolation_audit.py` 静态检查训练代码只导入标准库、NumPy、JAX 和本仓库自己的模块。
 
+## 用统一评测测自己的 bot：CR-BT512 Wave-3 v1
+
+v1.2.0 成绩背后的 512 局评测已作为冻结的自包含评测包发布（引擎、八名考官、1760 局校准样本、原始战报，993 MiB），见 Release [`bt512-wave3-v1`](https://github.com/chen-006/CR-Kata-v2/releases/tag/bt512-wave3-v1)。`benchmark.py check` 用 CPU 几秒内复算归档对局（BT512 1989.96，437/512）；`replay --bot my_bot.py` 可为任意 Python bot 打满 512 局。安装、bot 接口、固定规则、校验值和第三方许可（含 **Buttercup by B)** 署名）见 [bt512/README_CN.md](bt512/README_CN.md)。
+
 ## Release 资产（v1.2.0）
 
 | 文件 | 大小 | 用途 |
@@ -292,6 +298,7 @@ python -I -B scripts/make_soup.py --out runs/soup/actor_soup.npz --update 99002 
 ## 许可与致谢
 
 * 代码以 [MIT 协议](LICENSE) 发布；`sim/` 下的模拟器移植自 crforge，仍按 Apache License 2.0 授权（见 [sim/NOTICE](sim/NOTICE) 和 [sim/LICENSE-APACHE-2.0](sim/LICENSE-APACHE-2.0)）。
+* CR-BT512 评测包按各自许可再分发第三方考官 bot，清单见 [bt512/THIRD_PARTY_NOTICES.md](bt512/THIRD_PARTY_NOTICES.md)；考官之一为 **Buttercup by B)**。
 * 感谢 [voonhous/crforge](https://github.com/voonhous/crforge) 提供参考模拟器。
 
 **免责声明。** Clash Royale 由 Supercell Oy 开发发行，"Clash Royale"、"Supercell" 及相关名称是 Supercell Oy 的商标。本项目是独立的非商业研究项目，与 Supercell 无关联、未获其认可，也不与线上游戏交互。
