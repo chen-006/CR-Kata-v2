@@ -9,6 +9,24 @@ JAX training suite for Cloud TPU v5e-4, and dependency-light PyTorch inference.
 [v1.1.0 training state](https://github.com/chen-006/CR-Kata-v2/releases/tag/v1.1.0) ·
 [CR-BT512 benchmark](bt512/README.md)
 
+## Optional lookahead search
+
+For a clock-controlled game, use [the adaptive bot](bt512/adaptive_bot.py).
+Set `KATA_MS` to the decision budget in milliseconds (default 250).
+It measures inference and simulation speed, widens the search when time permits,
+and keeps the last completed choice if a deeper comparison runs late. A single
+seat runs in a separate process by default. See the [setup, examples and measurements](docs/ADAPTIVE_SEARCH.md).
+
+The [three-layer guide](docs/DEEP_SEARCH.md) covers 64 and 128 evaluation budgets,
+full Apex search, compact tactical ranking, and timing on shared hardware.
+The optional rankers use supervision from the released policy and public value predictions.
+
+Follow the [search guide](docs/SEARCH.md) to install the engine, set an evaluation
+budget and benchmark the decision deadline. The searcher maintains a separate
+public board, compares simulated placements and can predict a reply once all
+eight opposing cards have appeared. The published ratings below belong to the
+original policies. See the [search validation notes](docs/SEARCH_RESULTS.md) for separate experiments.
+
 ## Highlights
 
 * **v1.2.0: 512-game verified champion `gate_sharp`, BT 1989.96.** An FP64 checkpoint soup of

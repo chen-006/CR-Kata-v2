@@ -1,0 +1,245 @@
+{
+  "aggregate": {
+    "steps": 5138,
+    "searches": 177,
+    "over_250": [
+      0,
+      0
+    ],
+    "decision_ms": [
+      13.3221,
+      23.234,
+      182.9994,
+      208.6198
+    ],
+    "total_ms": [
+      14.76,
+      26.8823,
+      184.5065,
+      209.4199
+    ],
+    "mean_evals": 45.876,
+    "max_evals": 128,
+    "above_128": 0,
+    "at_least_three": 172,
+    "depths": {
+      "3": 137,
+      "5": 22,
+      "2": 3,
+      "4": 13,
+      "1": 2
+    },
+    "stop": {
+      "time": 167,
+      "win": 10
+    }
+  },
+  "groups": {
+    "golem": {
+      "timing": {
+        "steps": 1442,
+        "searches": 44,
+        "over_250": [
+          0,
+          0
+        ],
+        "decision_ms": [
+          8.9213,
+          15.9872,
+          190.3818,
+          208.6198
+        ],
+        "total_ms": [
+          9.8707,
+          17.7142,
+          191.9523,
+          209.4199
+        ],
+        "mean_evals": 74.273,
+        "max_evals": 128,
+        "above_128": 0,
+        "at_least_three": 43,
+        "depths": {
+          "3": 40,
+          "5": 1,
+          "2": 1,
+          "4": 2
+        },
+        "stop": {
+          "time": 41,
+          "win": 3
+        }
+      },
+      "games": [
+        {
+          "player": "auto",
+          "opponent": "golem",
+          "pair": 4,
+          "slot": 0,
+          "opening": "397d847f44e1aca4e30d",
+          "points": 1.0,
+          "overrun": false,
+          "peak": 209.44390599470353
+        },
+        {
+          "player": "auto",
+          "opponent": "golem",
+          "pair": 4,
+          "slot": 1,
+          "opening": "1e35778891bc97de883e",
+          "points": 1.0,
+          "overrun": false,
+          "peak": 197.74752200464718
+        }
+      ],
+      "points": 2.0,
+      "referee_max": 209.44390599470353,
+      "reasons": {
+        "forced": 383,
+        "gate": 1015,
+        "deep": 40,
+        "deep5": 1,
+        "reply": 1,
+        "deep4": 2
+      }
+    },
+    "r3": {
+      "timing": {
+        "steps": 2254,
+        "searches": 90,
+        "over_250": [
+          0,
+          0
+        ],
+        "decision_ms": [
+          15.741,
+          25.8325,
+          183.7799,
+          201.0587
+        ],
+        "total_ms": [
+          17.1316,
+          29.6684,
+          186.9059,
+          203.2373
+        ],
+        "mean_evals": 36.756,
+        "max_evals": 72,
+        "above_128": 0,
+        "at_least_three": 88,
+        "depths": {
+          "3": 62,
+          "5": 18,
+          "4": 8,
+          "2": 2
+        },
+        "stop": {
+          "time": 86,
+          "win": 4
+        }
+      },
+      "games": [
+        {
+          "player": "auto",
+          "opponent": "r3",
+          "pair": 4,
+          "slot": 0,
+          "opening": "b1b5fcc147f342d21dcf",
+          "points": 1.0,
+          "overrun": false,
+          "peak": 203.25929999671644
+        },
+        {
+          "player": "auto",
+          "opponent": "r3",
+          "pair": 4,
+          "slot": 1,
+          "opening": "20673b14c687c3c4309d",
+          "points": 1.0,
+          "overrun": false,
+          "peak": 193.0981050027185
+        }
+      ],
+      "points": 2.0,
+      "referee_max": 203.25929999671644,
+      "reasons": {
+        "forced": 455,
+        "gate": 1709,
+        "deep": 62,
+        "deep5": 18,
+        "deep4": 8,
+        "reply": 2
+      }
+    },
+    "ppo": {
+      "timing": {
+        "steps": 1442,
+        "searches": 43,
+        "over_250": [
+          0,
+          0
+        ],
+        "decision_ms": [
+          13.4884,
+          21.9367,
+          161.0955,
+          207.2658
+        ],
+        "total_ms": [
+          15.0892,
+          25.0558,
+          163.1348,
+          209.2644
+        ],
+        "mean_evals": 35.907,
+        "max_evals": 48,
+        "above_128": 0,
+        "at_least_three": 41,
+        "depths": {
+          "3": 35,
+          "4": 3,
+          "5": 3,
+          "1": 2
+        },
+        "stop": {
+          "time": 40,
+          "win": 3
+        }
+      },
+      "games": [
+        {
+          "player": "auto",
+          "opponent": "ppo",
+          "pair": 4,
+          "slot": 0,
+          "opening": "22075f1857dea943bf62",
+          "points": 1.0,
+          "overrun": false,
+          "peak": 209.29067300312454
+        },
+        {
+          "player": "auto",
+          "opponent": "ppo",
+          "pair": 4,
+          "slot": 1,
+          "opening": "34569a5513d57cddf313",
+          "points": 1.0,
+          "overrun": false,
+          "peak": 197.41465499828337
+        }
+      ],
+      "points": 2.0,
+      "referee_max": 209.29067300312454,
+      "reasons": {
+        "forced": 278,
+        "gate": 1121,
+        "deep": 35,
+        "deep4": 3,
+        "deep5": 3,
+        "beam": 2
+      }
+    }
+  },
+  "referee_max": 209.44390599470353,
+  "points": 6.0
+}

@@ -1,0 +1,112 @@
+{"player": "auto", "opponent": "base", "pair": 0, "slot": 0, "opening": "e21c531d07d0f8a048ef", "points": 1.0, "overrun": false, "peak": 209.423139}
+{"player": "auto", "opponent": "base", "pair": 0, "slot": 1, "opening": "e21c531d07d0f8a048ef", "points": 1.0, "overrun": false, "peak": 197.981154}
+{"player": "auto", "opponent": "base", "pair": 1, "slot": 0, "opening": "7ea9d702cadc916d74da", "points": 1.0, "overrun": false, "peak": 210.102625}
+{"player": "auto", "opponent": "base", "pair": 1, "slot": 1, "opening": "7ea9d702cadc916d74da", "points": 1.0, "overrun": false, "peak": 194.619021}
+{"player": "auto", "opponent": "base", "pair": 2, "slot": 0, "opening": "fe3c167c1b24b68e2c67", "points": 1.0, "overrun": false, "peak": 209.522937}
+{"player": "auto", "opponent": "base", "pair": 2, "slot": 1, "opening": "fe3c167c1b24b68e2c67", "points": 1.0, "overrun": false, "peak": 199.4899}
+{"player": "auto", "opponent": "base", "pair": 3, "slot": 0, "opening": "de5f3ba59e659602be9e", "points": 0.0, "overrun": false, "peak": 209.4138}
+{"player": "auto", "opponent": "base", "pair": 3, "slot": 1, "opening": "de5f3ba59e659602be9e", "points": 1.0, "overrun": false, "peak": 202.602953}
+{"player": "auto", "opponent": "base", "pair": 4, "slot": 0, "opening": "75f2ed63fb147cfd7682", "points": 0.0, "overrun": false, "peak": 211.561037}
+{"player": "auto", "opponent": "base", "pair": 4, "slot": 1, "opening": "75f2ed63fb147cfd7682", "points": 1.0, "overrun": false, "peak": 202.852092}
+{"player": "auto", "opponent": "base", "pair": 5, "slot": 0, "opening": "abd1c845c47ab9e6ced8", "points": 1.0, "overrun": false, "peak": 203.794163}
+{"player": "auto", "opponent": "base", "pair": 5, "slot": 1, "opening": "abd1c845c47ab9e6ced8", "points": 1.0, "overrun": false, "peak": 204.355424}
+{"player": "auto", "opponent": "base", "pair": 6, "slot": 0, "opening": "ceae07e182614a516a70", "points": 1.0, "overrun": false, "peak": 201.443588}
+{"player": "auto", "opponent": "base", "pair": 6, "slot": 1, "opening": "ceae07e182614a516a70", "points": 0.0, "overrun": false, "peak": 207.642123}
+{"player": "auto", "opponent": "base", "pair": 7, "slot": 0, "opening": "9eff0e30379816f99f01", "points": 1.0, "overrun": false, "peak": 205.680615}
+{"player": "auto", "opponent": "base", "pair": 7, "slot": 1, "opening": "9eff0e30379816f99f01", "points": 1.0, "overrun": false, "peak": 202.346507}
+{"player": "auto", "opponent": "golem", "pair": 0, "slot": 0, "opening": "129f37be9e2ea3ada035", "points": 1.0, "overrun": false, "peak": 211.22110900614643}
+{"player": "base", "opponent": "golem", "pair": 0, "slot": 0, "opening": "129f37be9e2ea3ada035", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "golem", "pair": 0, "slot": 1, "opening": "33ddb10d01b0f2ab1695", "points": 0.0, "overrun": false, "peak": 215.5028819979634}
+{"player": "base", "opponent": "golem", "pair": 0, "slot": 1, "opening": "33ddb10d01b0f2ab1695", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "golem", "pair": 1, "slot": 0, "opening": "48672a7598d9cd958387", "points": 1.0, "overrun": false, "peak": 233.11616100545507}
+{"player": "base", "opponent": "golem", "pair": 1, "slot": 0, "opening": "48672a7598d9cd958387", "points": 0.0, "overrun": false}
+{"player": "auto", "opponent": "golem", "pair": 1, "slot": 1, "opening": "48672a7598d9cd958387", "points": 1.0, "overrun": false, "peak": 219.89272300561424}
+{"player": "base", "opponent": "golem", "pair": 1, "slot": 1, "opening": "48672a7598d9cd958387", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "r3", "pair": 0, "slot": 0, "opening": "79e42397b671b480a9e1", "points": 1.0, "overrun": false, "peak": 204.32523099589162}
+{"player": "base", "opponent": "r3", "pair": 0, "slot": 0, "opening": "79e42397b671b480a9e1", "points": 0.0, "overrun": false}
+{"player": "auto", "opponent": "r3", "pair": 0, "slot": 1, "opening": "364aff41f89fa8e7e049", "points": 0.0, "overrun": false, "peak": 209.55013299681013}
+{"player": "base", "opponent": "r3", "pair": 0, "slot": 1, "opening": "364aff41f89fa8e7e049", "points": 0.0, "overrun": false}
+{"player": "auto", "opponent": "r3", "pair": 1, "slot": 0, "opening": "4ad64bfbd4728a59a7fc", "points": 1.0, "overrun": false, "peak": 210.69931600504788}
+{"player": "base", "opponent": "r3", "pair": 1, "slot": 0, "opening": "4ad64bfbd4728a59a7fc", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "r3", "pair": 1, "slot": 1, "opening": "4ad64bfbd4728a59a7fc", "points": 1.0, "overrun": false, "peak": 209.76290199905634}
+{"player": "base", "opponent": "r3", "pair": 1, "slot": 1, "opening": "4ad64bfbd4728a59a7fc", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "ppo", "pair": 0, "slot": 0, "opening": "ae990459d04129347e81", "points": 1.0, "overrun": false, "peak": 209.41124000091804}
+{"player": "base", "opponent": "ppo", "pair": 0, "slot": 0, "opening": "ae990459d04129347e81", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "ppo", "pair": 0, "slot": 1, "opening": "c7130967f2e108ee46aa", "points": 1.0, "overrun": false, "peak": 212.59352500055684}
+{"player": "base", "opponent": "ppo", "pair": 0, "slot": 1, "opening": "c7130967f2e108ee46aa", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "ppo", "pair": 1, "slot": 0, "opening": "20ac26c9291875e13a31", "points": 1.0, "overrun": false, "peak": 212.46839700324927}
+{"player": "base", "opponent": "ppo", "pair": 1, "slot": 0, "opening": "20ac26c9291875e13a31", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "ppo", "pair": 1, "slot": 1, "opening": "20ac26c9291875e13a31", "points": 1.0, "overrun": false, "peak": 206.15003100101603}
+{"player": "base", "opponent": "ppo", "pair": 1, "slot": 1, "opening": "20ac26c9291875e13a31", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "golem", "pair": 2, "slot": 0, "opening": "4de5477e38e74686151e", "points": 1.0, "overrun": false, "peak": 212.08292100345716}
+{"player": "base", "opponent": "golem", "pair": 2, "slot": 0, "opening": "4de5477e38e74686151e", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "golem", "pair": 2, "slot": 1, "opening": "d7873b1a5ae4b9be4538", "points": 1.0, "overrun": false, "peak": 213.7725349966786}
+{"player": "base", "opponent": "golem", "pair": 2, "slot": 1, "opening": "d7873b1a5ae4b9be4538", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "golem", "pair": 3, "slot": 0, "opening": "8a02cc9cdc154af982ed", "points": 1.0, "overrun": false, "peak": 212.28390699980082}
+{"player": "base", "opponent": "golem", "pair": 3, "slot": 0, "opening": "8a02cc9cdc154af982ed", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "golem", "pair": 3, "slot": 1, "opening": "8a02cc9cdc154af982ed", "points": 0.0, "overrun": false, "peak": 213.65164600138087}
+{"player": "base", "opponent": "golem", "pair": 3, "slot": 1, "opening": "8a02cc9cdc154af982ed", "points": 0.0, "overrun": false}
+{"player": "auto", "opponent": "r3", "pair": 2, "slot": 0, "opening": "fbe19480c7ea7a1a5f17", "points": 1.0, "overrun": false, "peak": 210.50571399973705}
+{"player": "base", "opponent": "r3", "pair": 2, "slot": 0, "opening": "fbe19480c7ea7a1a5f17", "points": 0.0, "overrun": false}
+{"player": "auto", "opponent": "r3", "pair": 2, "slot": 1, "opening": "0516734d8d1c24bb51b0", "points": 1.0, "overrun": false, "peak": 209.47378200071398}
+{"player": "base", "opponent": "r3", "pair": 2, "slot": 1, "opening": "0516734d8d1c24bb51b0", "points": 0.0, "overrun": false}
+{"player": "auto", "opponent": "r3", "pair": 3, "slot": 0, "opening": "a1138e375045d76b9ae8", "points": 1.0, "overrun": false, "peak": 206.83918700524373}
+{"player": "base", "opponent": "r3", "pair": 3, "slot": 0, "opening": "a1138e375045d76b9ae8", "points": 0.0, "overrun": false}
+{"player": "auto", "opponent": "r3", "pair": 3, "slot": 1, "opening": "a1138e375045d76b9ae8", "points": 0.0, "overrun": false, "peak": 207.0963970036246}
+{"player": "base", "opponent": "r3", "pair": 3, "slot": 1, "opening": "a1138e375045d76b9ae8", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "ppo", "pair": 2, "slot": 0, "opening": "675f3690c147dee41aa5", "points": 1.0, "overrun": false, "peak": 209.18622700264677}
+{"player": "base", "opponent": "ppo", "pair": 2, "slot": 0, "opening": "675f3690c147dee41aa5", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "ppo", "pair": 2, "slot": 1, "opening": "d126dd023f764f7ac275", "points": 1.0, "overrun": false, "peak": 209.55674699507654}
+{"player": "base", "opponent": "ppo", "pair": 2, "slot": 1, "opening": "d126dd023f764f7ac275", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "ppo", "pair": 3, "slot": 0, "opening": "3a15fa702058847fec41", "points": 1.0, "overrun": false, "peak": 210.61791400279617}
+{"player": "base", "opponent": "ppo", "pair": 3, "slot": 0, "opening": "3a15fa702058847fec41", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "ppo", "pair": 3, "slot": 1, "opening": "3a15fa702058847fec41", "points": 1.0, "overrun": false, "peak": 204.9527439958183}
+{"player": "base", "opponent": "ppo", "pair": 3, "slot": 1, "opening": "3a15fa702058847fec41", "points": 0.0, "overrun": false}
+{"player": "auto", "opponent": "golem", "pair": 4, "slot": 0, "opening": "397d847f44e1aca4e30d", "points": 1.0, "overrun": false, "peak": 210.37655400141375}
+{"player": "base", "opponent": "golem", "pair": 4, "slot": 0, "opening": "397d847f44e1aca4e30d", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "golem", "pair": 4, "slot": 1, "opening": "1e35778891bc97de883e", "points": 0.0, "overrun": true, "peak": 312.01647099805996}
+{"player": "base", "opponent": "golem", "pair": 4, "slot": 1, "opening": "1e35778891bc97de883e", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "golem", "pair": 5, "slot": 0, "opening": "4d606b3cbe145c89c645", "points": 1.0, "overrun": false, "peak": 212.18814199528424}
+{"player": "base", "opponent": "golem", "pair": 5, "slot": 0, "opening": "4d606b3cbe145c89c645", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "golem", "pair": 5, "slot": 1, "opening": "4d606b3cbe145c89c645", "points": 1.0, "overrun": false, "peak": 210.61957799975062}
+{"player": "base", "opponent": "golem", "pair": 5, "slot": 1, "opening": "4d606b3cbe145c89c645", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "r3", "pair": 4, "slot": 0, "opening": "b1b5fcc147f342d21dcf", "points": 1.0, "overrun": false, "peak": 201.4813409987255}
+{"player": "base", "opponent": "r3", "pair": 4, "slot": 0, "opening": "b1b5fcc147f342d21dcf", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "r3", "pair": 4, "slot": 1, "opening": "20673b14c687c3c4309d", "points": 1.0, "overrun": false, "peak": 210.84838599927025}
+{"player": "base", "opponent": "r3", "pair": 4, "slot": 1, "opening": "20673b14c687c3c4309d", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "r3", "pair": 5, "slot": 0, "opening": "af1328fcc632a32567cc", "points": 1.0, "overrun": false, "peak": 209.48546400177293}
+{"player": "base", "opponent": "r3", "pair": 5, "slot": 0, "opening": "af1328fcc632a32567cc", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "r3", "pair": 5, "slot": 1, "opening": "af1328fcc632a32567cc", "points": 1.0, "overrun": false, "peak": 208.96063499822048}
+{"player": "base", "opponent": "r3", "pair": 5, "slot": 1, "opening": "af1328fcc632a32567cc", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "ppo", "pair": 4, "slot": 0, "opening": "22075f1857dea943bf62", "points": 1.0, "overrun": false, "peak": 209.24298599857138}
+{"player": "base", "opponent": "ppo", "pair": 4, "slot": 0, "opening": "22075f1857dea943bf62", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "ppo", "pair": 4, "slot": 1, "opening": "34569a5513d57cddf313", "points": 1.0, "overrun": false, "peak": 209.3722110003}
+{"player": "base", "opponent": "ppo", "pair": 4, "slot": 1, "opening": "34569a5513d57cddf313", "points": 0.0, "overrun": false}
+{"player": "auto", "opponent": "ppo", "pair": 5, "slot": 0, "opening": "12eca4ddc85e9605b4f8", "points": 1.0, "overrun": false, "peak": 193.0111819965532}
+{"player": "base", "opponent": "ppo", "pair": 5, "slot": 0, "opening": "12eca4ddc85e9605b4f8", "points": 0.0, "overrun": false}
+{"player": "auto", "opponent": "ppo", "pair": 5, "slot": 1, "opening": "12eca4ddc85e9605b4f8", "points": 1.0, "overrun": false, "peak": 190.44002900045598}
+{"player": "base", "opponent": "ppo", "pair": 5, "slot": 1, "opening": "12eca4ddc85e9605b4f8", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "golem", "pair": 6, "slot": 0, "opening": "1d91908e415227d68448", "points": 0.0, "overrun": false, "peak": 212.3415300011402}
+{"player": "base", "opponent": "golem", "pair": 6, "slot": 0, "opening": "1d91908e415227d68448", "points": 0.0, "overrun": false}
+{"player": "auto", "opponent": "golem", "pair": 6, "slot": 1, "opening": "9e0e3397448dcbf2c6bb", "points": 0.0, "overrun": false, "peak": 211.6503669967642}
+{"player": "base", "opponent": "golem", "pair": 6, "slot": 1, "opening": "9e0e3397448dcbf2c6bb", "points": 0.0, "overrun": false}
+{"player": "auto", "opponent": "golem", "pair": 7, "slot": 0, "opening": "df6766ccffa540b38df8", "points": 0.0, "overrun": false, "peak": 216.3886790003744}
+{"player": "base", "opponent": "golem", "pair": 7, "slot": 0, "opening": "df6766ccffa540b38df8", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "golem", "pair": 7, "slot": 1, "opening": "df6766ccffa540b38df8", "points": 1.0, "overrun": false, "peak": 248.75815899576992}
+{"player": "base", "opponent": "golem", "pair": 7, "slot": 1, "opening": "df6766ccffa540b38df8", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "r3", "pair": 6, "slot": 0, "opening": "a9a8c4fba85ae399345c", "points": 1.0, "overrun": false, "peak": 199.38301100046374}
+{"player": "base", "opponent": "r3", "pair": 6, "slot": 0, "opening": "a9a8c4fba85ae399345c", "points": 0.0, "overrun": false}
+{"player": "auto", "opponent": "r3", "pair": 6, "slot": 1, "opening": "7aae3fc34d15185447c1", "points": 1.0, "overrun": false, "peak": 205.8176700011245}
+{"player": "base", "opponent": "r3", "pair": 6, "slot": 1, "opening": "7aae3fc34d15185447c1", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "r3", "pair": 7, "slot": 0, "opening": "c4e07d3f679708d95ef5", "points": 1.0, "overrun": false, "peak": 206.9072399972356}
+{"player": "base", "opponent": "r3", "pair": 7, "slot": 0, "opening": "c4e07d3f679708d95ef5", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "r3", "pair": 7, "slot": 1, "opening": "c4e07d3f679708d95ef5", "points": 1.0, "overrun": false, "peak": 209.21817300404655}
+{"player": "base", "opponent": "r3", "pair": 7, "slot": 1, "opening": "c4e07d3f679708d95ef5", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "ppo", "pair": 6, "slot": 0, "opening": "c4c11fa6a3262ae5e2be", "points": 1.0, "overrun": false, "peak": 200.34486099757487}
+{"player": "base", "opponent": "ppo", "pair": 6, "slot": 0, "opening": "c4c11fa6a3262ae5e2be", "points": 0.0, "overrun": false}
+{"player": "auto", "opponent": "ppo", "pair": 6, "slot": 1, "opening": "0bb486bfe7e7e51574dd", "points": 1.0, "overrun": false, "peak": 205.19037400663365}
+{"player": "base", "opponent": "ppo", "pair": 6, "slot": 1, "opening": "0bb486bfe7e7e51574dd", "points": 1.0, "overrun": false}
+{"player": "auto", "opponent": "ppo", "pair": 7, "slot": 0, "opening": "a8d80f68683d78c41636", "points": 1.0, "overrun": false, "peak": 206.68955300061498}
+{"player": "base", "opponent": "ppo", "pair": 7, "slot": 0, "opening": "a8d80f68683d78c41636", "points": 0.0, "overrun": false}
+{"player": "auto", "opponent": "ppo", "pair": 7, "slot": 1, "opening": "a8d80f68683d78c41636", "points": 1.0, "overrun": false, "peak": 203.73724199453136}
+{"player": "base", "opponent": "ppo", "pair": 7, "slot": 1, "opening": "a8d80f68683d78c41636", "points": 0.0, "overrun": false}

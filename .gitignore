@@ -10,6 +10,8 @@ sim/build/*
 
 # Weights and large binaries (download from the GitHub Release)
 *.npz
+!runtime/action_value.npz
+!runtime/reply.npz
 *.npy
 *.zip
 *.tar.gz

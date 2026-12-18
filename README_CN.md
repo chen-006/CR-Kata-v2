@@ -8,6 +8,14 @@
 [v1.1.0 训练状态](https://github.com/chen-006/CR-Kata-v2/releases/tag/v1.1.0) ·
 [CR-BT512 统一评测](bt512/README_CN.md)
 
+## 可选的前瞻搜索
+
+**按时间搜索**请用 [`bt512/adaptive_bot.py`](bt512/adaptive_bot.py)。只需设置 `KATA_MS`，默认每步 250ms。它根据本机速度和剩余时间调整候选数和深度，最多推演五层。单局默认用独立进程计时，来不及完成下一层时保留已算好的动作。详见[接入示例、导出与实测](docs/ADAPTIVE_SEARCH.md)。
+
+[三层搜索指南](docs/DEEP_SEARCH.md)介绍 64 和 128 次预算、完整 Apex 模式和轻量模式，以及如何核对每步耗时和实际评估数。可选的轻量网络从原策略的出招和公开价值头的预测学习。
+
+按[搜索版接入指南](docs/SEARCH_CN.md)安装，或用 `python scripts/bench_search.py --device cpu --evals 8` 在依赖就绪后试跑。每步可以指定额外评估次数和毫秒预算。搜索器独立维护公开局面的副本，调用模拟器比较落点，并在对方八张牌都公开后预测应手。下方发布成绩属于原有策略。搜索实验的复核方法见[验证记录](docs/SEARCH_RESULTS.md)。
+
 ## 亮点
 
 * **v1.2.0：512 局验证的冠军 `gate_sharp`，BT 1989.96。** 本次训练 8 个导出点的 FP64 权重平均（Checkpoint Soup），加上一个只用公开信息、经过校准的采样器（每步仍只做一次前向，199 行的 `runtime/apex18m_decision.py`）：437/512（85.35%），比同一权重配原版采样器高 +83.74 BT（配对检验 p = 0.00097），8 个对手各 64 局全部净胜。另附可直接替换的纯网络 `safe_crown`（`best_actor.npz`）。

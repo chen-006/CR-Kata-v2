@@ -221,6 +221,8 @@ class Apex18MActor:
         aux_heads: str | Path | None = None,
         device: str | torch.device | None = None,
         compensated_bf16: bool | None = None,
+        fast_bf16: bool = False,
+        fast_fp16: bool = False,
         verify_hashes: bool = True,
     ):
         npz = Path(npz_path)
@@ -247,9 +249,25 @@ class Apex18MActor:
         if device is None:
             device = "cuda" if torch.cuda.is_available() else "cpu"
         self.device = torch.device(device)
+        if fast_fp16 and (self.device.type != "cuda" or fast_bf16 or compensated_bf16):
+            raise ValueError("Fast FP16 requires CUDA and no BF16 mode")
+        if fast_fp16:
+            compensated_bf16 = False
+        if fast_bf16 and compensated_bf16:
+            raise ValueError("Choose one BF16 mode")
         if compensated_bf16 is None:
-            compensated_bf16 = self.device.type == "cuda"
+            compensated_bf16 = (self.device.type == "cuda" and not fast_bf16 and
+                                torch.cuda.get_device_capability(self.device)[0] >= 8)
+            if compensated_bf16:
+                # Older PyTorch versions do not accept out_dtype on mm.
+                # Use regular FP32 projections in that case.
+                probe = torch.zeros((8, 8), dtype=torch.bfloat16, device=self.device)
+                try:
+                    torch.mm(probe, probe, out_dtype=torch.float32)
+                except TypeError:
+                    compensated_bf16 = False
         self.bf16 = bool(compensated_bf16) and self.device.type == "cuda"
+        self.fast_bf16 = fast_bf16
 
         with np.load(npz) as z:
             if bundle:  # cr_clean_train_bundle_v1: read actor/* and STATIC_TAB, never the critic
@@ -304,9 +322,13 @@ class Apex18MActor:
                     w = torch.cat((w, w.roll(w.size(0) // 2, 0)), 1)
             elif name == "4_heads/fine_sym_dw":
                 w = torch.cat((w, w[:, :1]), 1).permute(3, 2, 0, 1)
-            if self.bf16 and w.ndim == 2 and min(w.shape) >= 64 and name.startswith(("1_entity/", "2_grid/", "3_plan/")):
-                high = w.bfloat16()
-                self.low[name] = (w - high.float()).bfloat16()
+            if fast_fp16 and name.startswith("2_grid/") and w.ndim == 4:
+                w = w.half().contiguous(memory_format=torch.channels_last)
+            if ((self.bf16 or fast_bf16 or fast_fp16) and w.ndim == 2 and min(w.shape) >= 64
+                    and name.startswith(("1_entity/", "2_grid/", "3_plan/"))):
+                high = w.half() if fast_fp16 else w.bfloat16()
+                if self.bf16:
+                    self.low[name] = (w - high.float()).bfloat16()
                 w = high
             self.p[name] = w
         if aux:
@@ -324,7 +346,11 @@ class Apex18MActor:
 
     def _lin(self, x: torch.Tensor, key: str) -> torch.Tensor:
         w = self.p[key]
+        if w.dtype == torch.float16:
+            return (x.half() @ w).float()
         if w.dtype == torch.bfloat16:
+            if self.fast_bf16:
+                return (x.bfloat16() @ w).float()
             shape = x.shape[:-1]
             x2 = x.flatten(0, -2)
             high = x2.bfloat16()
@@ -335,7 +361,7 @@ class Apex18MActor:
             return y.view(*shape, -1)
         return x @ w
 
-    def _decode(self, packed_i32: torch.Tensor, oracle_i32: torch.Tensor):
+    def _decode(self, packed_i32: torch.Tensor, oracle_i32: torch.Tensor | None):
         u = packed_i32
         h = u[:, :88]
         ids, valid = (h & 65535).long(), (h & 65536) != 0
@@ -347,6 +373,8 @@ class Apex18MActor:
         future = _xy(u[:, 240:288], valid[:, 40:] & (dyn[:, 40:, 41] != 0))
         edge = ((h[:, 40:] >> 24) & 255) - 1
         aux = _xy(u[:, 336:366], torch.cat((valid[:, 9:23], valid[:, 24:40]), 1))
+        if oracle_i32 is None:
+            return x, dyn, valid, now, future, edge, aux, None, None, None, None, None
         bits = ((u[:, 176:177] >> torch.arange(16, device=h.device)) & 1).bool()
         even, spell = bits[:, 8:12], bits[:, 12:16]
         cells = ((u[:, 104:176, None] >> torch.arange(32, device=h.device)) & 1).bool().reshape(-1, 4, 576)
@@ -371,7 +399,9 @@ class Apex18MActor:
             t = k + f"_b{block}/"
             h = _rms(b, p[t + "n1_half"]).permute(0, 3, 1, 2)
             d = 1 + ex
-            b = b + 0.5 * F.silu(F.conv2d(h, p[t + "conv_half"], padding=d, dilation=d).permute(0, 2, 3, 1))
+            weight = p[t + "conv_half"]
+            conv = F.conv2d(h.to(weight.dtype), weight, padding=d, dilation=d)
+            b = b + 0.5 * F.silu(conv.float().permute(0, 2, 3, 1))
             h = _rms(b, p[t + "n2_half"])
             b = b + 0.5 * lin(F.silu(lin(h, t + "gate_half")) * lin(h, t + "up_half"), t + "down_half")
         k += "_lb_"
@@ -420,6 +450,19 @@ class Apex18MActor:
             o_np = o_np[None]
         u_t = torch.from_numpy(u_np.view(np.int32)).to(self.device)
         o_t = torch.from_numpy(o_np.reshape(len(u_np), -1).view(np.int32)).to(self.device)
+        outputs = self.forward_tensors(u_t, o_t, return_value=return_value)
+        return tuple(x.cpu().numpy() for x in outputs)
+
+    @torch.inference_mode()
+    def forward_tensors(self, u_t: torch.Tensor, o_t: torch.Tensor | None, *, return_value: bool = False):
+        """Device int32 packets. With o_t=None, return only the public value-head tensor.
+
+        The oracle is first consumed *after* the value head branches off. This
+        permits exact evaluation of many search leaves without computing a dense
+        spell oracle or the policy head at each leaf.
+        """
+        if (return_value or o_t is None) and not self.has_value_head:
+            raise ValueError("no value head loaded: pass aux_heads=... or load a train bundle")
 
         p, cfg, lin = self.p, self.cfg, self._lin
         x, dyn, live, now, future, edge, aux, even, spell, mask, avail, cf = self._decode(u_t, o_t)
@@ -474,6 +517,8 @@ class Apex18MActor:
             gate, up = lin(_rms(dec, p[k + "n3"]), k + "gate_up").chunk(2, -1)
             dec = (dec + 0.5 * lin(F.silu(gate) * up, k + "down")) * dv[..., None]
         dec = _rms(dec, p["3_plan/final_n"])
+        if o_t is None:
+            return lin(dec[:, 0], VALUE_KEY)
 
         # 7-way action + conditional 32x18 tile heads
         ct = cfg.c_tile
@@ -564,8 +609,8 @@ class Apex18MActor:
         act_raw = torch.cat((act_raw[:, :1] + p["4_heads/wait_bias"][0], act_raw[:, 1:]), 1)
         act = _cap(act_raw, mask7, cfg.cap_act)
         if return_value:
-            return act.cpu().numpy(), tile.cpu().numpy(), lin(dec[:, 0], VALUE_KEY).cpu().numpy()
-        return act.cpu().numpy(), tile.cpu().numpy()
+            return act, tile, lin(dec[:, 0], VALUE_KEY)
+        return act, tile
 
     def predict_value(self, packed_u32: np.ndarray, oracle_u32: np.ndarray):
         """Public value of each observation from its own seat's point of view.
